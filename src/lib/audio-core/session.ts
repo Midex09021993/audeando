@@ -19,6 +19,7 @@ export class AudioDeviceSession {
   private handshakeRejecter?: (error: Error) => void;
   private handshakeTimer?: ReturnType<typeof setTimeout>;
   private lifecycle = 0;
+  private lastProbeAt?: number;
 
   constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
 
@@ -54,7 +55,9 @@ export class AudioDeviceSession {
 
   async sendOsc(message: OscMessage): Promise<void> {
     if (!this.transport.isOpen || this.snapshot.state !== "connected") throw new Error("Mixer is not connected.");
+    if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") this.lastProbeAt = Date.now();
     await this.transport.send(encodeOscMessage(message));
+    this.publishDiagnostic("tx", message, "Consulta OSC");
   }
 
   private publishConnection(next: ConnectionSnapshot): void {
@@ -147,6 +150,7 @@ export class AudioDeviceSession {
     this.unsubscribeTransport = undefined;
     this.clearRemoteRefresh();
     await this.transport.close();
+    this.lastProbeAt = undefined;
     this.publishConnection({ state: "disconnected" });
   }
 
@@ -158,7 +162,7 @@ export class AudioDeviceSession {
     const now = Date.now();
 
     if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
-      const connected: ConnectionSnapshot = { ...this.snapshot, state: "connected", lastSeenAt: now };
+      const connected: ConnectionSnapshot = { ...this.snapshot, state: "connected", lastSeenAt: now, ...(this.lastProbeAt !== undefined ? { latencyMs: now - this.lastProbeAt } : {}) };
       this.publishConnection(connected);
       this.handshakeResolver?.(connected);
       this.clearHandshake();
