@@ -100,6 +100,7 @@ export default function DelgadoRecords() {
     if (source === "usb") {
       setPlaying(snapshot.state === 2);
       setElapsed(snapshot.elapsed);
+      setUsbFile(snapshot.file);
     }
   }), [source]);
   const play = async () => {
