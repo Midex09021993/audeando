@@ -1,0 +1,35 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+    A00000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargets = YES; LastUpgradeCheck = 1600; TargetAttributes = {A00000000000000000000010 = {CreatedOnToolsVersion = 16.0; LastSwiftMigration = 1600; }; }; }; buildConfigurationList = A00000000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = A00000000000000000000003; productRefGroup = A00000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000010,); };
+    A00000000000000000000002 /* Project config list */ = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000020, A00000000000000000000021,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    A00000000000000000000003 /* Main group */ = {isa = PBXGroup; children = (A00000000000000000000005, A00000000000000000000006, A00000000000000000000007,); sourceTree = "<group>"; };
+    A00000000000000000000004 /* Products */ = {isa = PBXGroup; children = (A00000000000000000000011,); name = Products; sourceTree = "<group>"; };
+    A00000000000000000000005 /* App source */ = {isa = PBXGroup; children = (A00000000000000000000012, A00000000000000000000013, A00000000000000000000014,); path = ""; sourceTree = "<group>"; };
+    A00000000000000000000006 /* Web bundle */ = {isa = PBXGroup; children = (A00000000000000000000015,); name = "Web Bundle"; sourceTree = "<group>"; };
+    A00000000000000000000007 /* Supporting files */ = {isa = PBXGroup; children = (A00000000000000000000016,); name = "Supporting Files"; sourceTree = "<group>"; };
+    A00000000000000000000011 /* AudeandoiPad.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudeandoiPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    A00000000000000000000012 /* AudeandoiPadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudeandoiPadApp.swift; sourceTree = "<group>"; };
+    A00000000000000000000013 /* AudeandoWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudeandoWebView.swift; sourceTree = "<group>"; };
+    A00000000000000000000014 /* AudeandoUDPBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudeandoUDPBridge.swift; sourceTree = "<group>"; };
+    A00000000000000000000015 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
+    A00000000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+    A00000000000000000000030 /* App entry in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012; };
+    A00000000000000000000031 /* WebView in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013; };
+    A00000000000000000000032 /* UDP bridge in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000014; };
+    A00000000000000000000033 /* Web bundle in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000015; };
+    A00000000000000000000040 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000030, A00000000000000000000031, A00000000000000000000032,); runOnlyForDeploymentPostprocessing = 0; };
+    A00000000000000000000041 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A00000000000000000000033,); runOnlyForDeploymentPostprocessing = 0; };
+    A00000000000000000000042 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A00000000000000000000010 /* AudeandoiPad target */ = {isa = PBXNativeTarget; buildConfigurationList = A00000000000000000000022; buildPhases = (A00000000000000000000040, A00000000000000000000042, A00000000000000000000041,); buildRules = (); dependencies = (); name = AudeandoiPad; productName = AudeandoiPad; productReference = A00000000000000000000011; productType = "com.apple.product-type.application"; };
+    A00000000000000000000020 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = native/ipad/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.4; PRODUCT_BUNDLE_IDENTIFIER = com.delgadorecords.audeando; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2;}; name = Debug; };
+    A00000000000000000000021 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = native/ipad/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.4; PRODUCT_BUNDLE_IDENTIFIER = com.delgadorecords.audeando; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2;}; name = Release; };
+    A00000000000000000000022 /* Target config list */ = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000023, A00000000000000000000024,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    A00000000000000000000023 /* Debug target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; INFOPLIST_FILE = native/ipad/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.4; PRODUCT_BUNDLE_IDENTIFIER = com.delgadorecords.audeando; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2;}; name = Debug; };
+    A00000000000000000000024 /* Release target */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; INFOPLIST_FILE = native/ipad/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.4; PRODUCT_BUNDLE_IDENTIFIER = com.delgadorecords.audeando; PRODUCT_NAME = "$(TARGET_NAME)"; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 2;}; name = Release; };
+  };
+  rootObject = A00000000000000000000001 /* Project object */;
+}
