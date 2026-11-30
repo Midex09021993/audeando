@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 interface VoiceChatState {
@@ -10,6 +11,12 @@ interface VoiceChatState {
   peerId: string | null;
   peerDisplayName: string | null;
 }
+
+type VoiceSignalBase = { id: string; from_user_id: string; room_id: string };
+type IncomingVoiceSignal =
+  | (VoiceSignalBase & { signal_type: "offer" | "answer"; signal_data: RTCSessionDescriptionInit })
+  | (VoiceSignalBase & { signal_type: "ice-candidate"; signal_data: RTCIceCandidateInit | null })
+  | (VoiceSignalBase & { signal_type: "hangup"; signal_data: null });
 
 interface UseVoiceChatOptions {
   roomId: string;
@@ -249,7 +256,7 @@ export const useVoiceChat = ({
     }
   };
 
-  const sendSignal = async (toUserId: string, signalType: string, signalData: any) => {
+  const sendSignal = async (toUserId: string, signalType: IncomingVoiceSignal["signal_type"], signalData: IncomingVoiceSignal["signal_data"]) => {
     if (!userId || !roomId) return;
 
     await supabase.from("voice_signals").insert({
@@ -257,7 +264,7 @@ export const useVoiceChat = ({
       from_user_id: userId,
       to_user_id: toUserId,
       signal_type: signalType,
-      signal_data: signalData,
+      signal_data: signalData as Database["public"]["Tables"]["voice_signals"]["Insert"]["signal_data"],
     });
   };
 
