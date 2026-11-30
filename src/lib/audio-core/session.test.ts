@@ -20,6 +20,8 @@ describe("AudioDeviceSession", () => {
     const transport = new FakeTransport();
     const session = new AudioDeviceSession(new MR18Adapter(), transport);
     await session.connect({ host: "192.168.1.10" });
+    expect(session.connection.state).toBe("connecting");
+    transport.emit(encodeOscMessage({ address: "/info", args: ["server", "device", "M-Air", "MR18"] }));
     expect(session.connection.state).toBe("connected");
     expect(transport.sent.map((packet) => decodeOscMessage(packet).address)).toEqual(["/info", "/xremote"]);
     await session.sendControl({ channel: "input:1", control: "fader", value: 0.5 });
@@ -29,9 +31,15 @@ describe("AudioDeviceSession", () => {
     const transport = new FakeTransport();
     const session = new AudioDeviceSession(new MR18Adapter(), transport);
     await session.connect({ host: "10.0.0.2" });
+    transport.emit(encodeOscMessage({ address: "/info", args: ["server", "device", "M-Air", "MR18"] }));
     transport.emit(new TextEncoder().encode("not osc"));
     transport.emit(encodeOscMessage({ address: "/ch/01/mix/pan", args: [0.5] }));
     expect(session.state.values["input:1:pan"]).toBeCloseTo(0.5);
+  });
+  it("encodes mute as the inverse of channel on", () => {
+    const adapter = new MR18Adapter();
+    expect(adapter.encodeControl({ channel: "1", control: "mute", value: true })[0].args).toEqual([0]);
+    expect(adapter.encodeControl({ channel: "1", control: "mute", value: false })[0].args).toEqual([1]);
   });
   it("requires an active connection to write", async () => {
     const session = new AudioDeviceSession(new MR18Adapter(), new FakeTransport());
