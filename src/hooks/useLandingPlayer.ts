@@ -856,7 +856,9 @@ const MAX_LANDING_DURATION = 390;
 export const useLandingPlayer = (): UseLandingPlayerReturn => {
   // Filter out tracks longer than 6:30 and shuffle
   const filteredPlaylist = CURATED_PLAYLIST.filter(t => t.duration <= MAX_LANDING_DURATION);
-  const shuffled = [...filteredPlaylist].sort(() => Math.random() - 0.5);
+  // Keep the landing artwork and track consistent with the original experience.
+  const landingTrack = filteredPlaylist.find(t => t.title === "On & On" && t.artist === "Erykah Badu") ?? filteredPlaylist[0];
+  const shuffled = [landingTrack, ...filteredPlaylist.filter(t => t.id !== landingTrack.id).sort(() => Math.random() - 0.5)];
   
   const [queue, setQueue] = useState<Track[]>(shuffled.slice(1));
   const [currentTrack, setCurrentTrack] = useState<Track | null>(shuffled[0]);
