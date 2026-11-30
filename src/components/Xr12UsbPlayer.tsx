@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, Wifi, AlertCircle } from "lucide-react";
-import { encodeOscMessage, decodeOscMessage } from "@/lib/audio-core/osc/codec";
+import { decodeOscMessage } from "@/lib/audio-core/osc/codec";
+
+const oscText = (value: string) => { const bytes = new TextEncoder().encode(value + "\\0"); const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4); padded.set(bytes); return padded; };
+function encodeUsbOsc(address: string, args: (string | number)[] = []) { const chunks=[oscText(address),oscText(","+args.map(v=>typeof v==="string"?"s":"i").join(""))]; for(const arg of args){ if(typeof arg==="string") chunks.push(oscText(arg)); else { const b=new ArrayBuffer(4); new DataView(b).setInt32(0,arg,false); chunks.push(new Uint8Array(b)); }} const total=chunks.reduce((n,c)=>n+c.length,0); const out=new Uint8Array(total); let offset=0; for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.length;} return out; }
 
 type UsbEntry = { index: number; name: string; folder: boolean };
 type MixerInfo = { ip: string; model?: string; name?: string };
@@ -31,7 +34,7 @@ export default function Xr12UsbPlayer() {
   const send = useCallback((address: string, args: (string | number)[] = []) => {
     const socket = socketRef.current;
     if (!socket || socket.readyState !== WebSocket.OPEN) throw new Error("Bridge no conectado");
-    socket.send(encodeOscMessage({ address, args }));
+    socket.send(encodeUsbOsc(address, args));
   }, []);
 
   const query = useCallback((address: string) => {
