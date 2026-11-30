@@ -33,7 +33,12 @@ const ControllerDemo = () => {
   const [master, setMaster] = useState(76);
   const [masterMute, setMasterMute] = useState(false);
   const [scene, setScene] = useState("Escena 01 · Prueba");
-  const [connectionPanel, setConnectionPanel] = useState(false);\n  const [bridgeUrl, setBridgeUrl] = useState(() => {\n    if (typeof window === "undefined") return "ws://127.0.0.1:8765";\n    const saved = window.localStorage.getItem("audeando.windowsBridge.url");\n    return saved || `ws://${window.location.hostname || "127.0.0.1"}:8765`;\n  });
+  const [connectionPanel, setConnectionPanel] = useState(false);
+  const [bridgeUrl, setBridgeUrl] = useState(() => {
+    if (typeof window === "undefined") return "ws://127.0.0.1:8765";
+    const saved = window.localStorage.getItem("audeando.windowsBridge.url");
+    return saved || `ws://${window.location.hostname || "127.0.0.1"}:8765`;
+  });
   const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
   const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
   const [mixerState, setMixerState] = useState<MixerState>({ updatedAt: 0, values: {} });

@@ -6,7 +6,9 @@ type Props = {
   open: boolean;
   onClose: () => void;
   snapshot?: ConnectionSnapshot;
-  nativeAvailable?: boolean;\n  bridgeUrl?: string;\n  onBridgeUrlChange?: (url: string) => void;
+  nativeAvailable?: boolean;
+  bridgeUrl?: string;
+  onBridgeUrlChange?: (url: string) => void;
   onConnect?: (host: string, port: number) => Promise<void>;
   onDisconnect?: () => Promise<void>;
 };
@@ -65,7 +67,8 @@ export default function ConnectionSetupPanel({
             <Smartphone className="text-[#d2a64f] shrink-0" size={18}/>
             <div><p className="text-sm font-medium">iPad primero · Red local</p><p className="text-xs text-white/50 mt-1">Conecta el iPad y la Midas MR18 al mismo router Wi-Fi. El puerto OSC predeterminado es 10024.</p></div>
           </div>
-          <label className="space-y-1.5 block"><span className="text-[10px] uppercase tracking-wider text-white/45">Puente Windows (WebSocket)</span><input value={bridgeUrl} onChange={e=>onBridgeUrlChange?.(e.target.value)} placeholder="ws://192.168.1.10:8765" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>\n          <div className="grid grid-cols-[1fr_112px] gap-3">
+          <label className="space-y-1.5 block"><span className="text-[10px] uppercase tracking-wider text-white/45">Puente Windows (WebSocket)</span><input value={bridgeUrl} onChange={e=>onBridgeUrlChange?.(e.target.value)} placeholder="ws://192.168.1.10:8765" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
+          <div className="grid grid-cols-[1fr_112px] gap-3">
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">IP de la consola</span><input value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.100" inputMode="decimal" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">Puerto OSC</span><input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
           </div>
