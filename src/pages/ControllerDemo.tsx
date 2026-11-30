@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ConnectionSetupPanel from "@/components/ConnectionSetupPanel";
-import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, NativeBridgeDatagramTransport, UnsupportedDatagramTransport, getNativeUdpBridge } from "@/lib/audio-core";
+import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, NativeBridgeDatagramTransport, WindowsBridgeDatagramTransport, getNativeUdpBridge } from "@/lib/audio-core";
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
@@ -33,7 +33,7 @@ const ControllerDemo = () => {
   const [master, setMaster] = useState(76);
   const [masterMute, setMasterMute] = useState(false);
   const [scene, setScene] = useState("Escena 01 · Prueba");
-  const [connectionPanel, setConnectionPanel] = useState(false);
+  const [connectionPanel, setConnectionPanel] = useState(false);\n  const [bridgeUrl, setBridgeUrl] = useState(() => {\n    if (typeof window === "undefined") return "ws://127.0.0.1:8765";\n    const saved = window.localStorage.getItem("audeando.windowsBridge.url");\n    return saved || `ws://${window.location.hostname || "127.0.0.1"}:8765`;\n  });
   const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
   const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
   const [mixerState, setMixerState] = useState<MixerState>({ updatedAt: 0, values: {} });
@@ -196,7 +196,7 @@ const ControllerDemo = () => {
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
       )}
 
-      <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} snapshot={connection} nativeAvailable={nativeAvailable} onConnect={connectRealMixer} onDisconnect={disconnectMixer} />
+      <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} snapshot={connection} nativeAvailable={nativeAvailable} bridgeUrl={bridgeUrl} onBridgeUrlChange={setBridgeUrl} onConnect={connectRealMixer} onDisconnect={disconnectMixer} />
 
       {showDetail && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={()=>setShowDetail(false)}>

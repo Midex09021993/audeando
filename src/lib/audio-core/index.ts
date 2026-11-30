@@ -8,4 +8,4 @@ export * from "./session";
 export * from "./osc/native-bridge-transport";
 export * from "./osc/simulator-transport";
 
-export * from "./osc/native-runtime";
+export * from "./osc/native-runtime";\nexport * from "./osc/windows-bridge-transport";
