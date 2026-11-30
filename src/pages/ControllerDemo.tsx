@@ -46,8 +46,8 @@ const ControllerDemo = () => {
   const simulatorSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), simulator), [simulator]);
   const realTransport = useMemo(() => {
     const bridge = getNativeUdpBridge();
-    return bridge ? new NativeBridgeDatagramTransport(bridge) : new UnsupportedDatagramTransport();
-  }, []);
+    return bridge ? new NativeBridgeDatagramTransport(bridge) : new WindowsBridgeDatagramTransport(bridgeUrl);
+  }, [bridgeUrl]);
   const realSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), realTransport), [realTransport]);
   const session = connectionMode === "real" ? realSession : simulatorSession;
   const nativeAvailable = Boolean(getNativeUdpBridge());
@@ -78,6 +78,7 @@ const ControllerDemo = () => {
   };
   const connectRealMixer = async (host: string, port: number) => {
     setConnectionMode("real");
+    window.localStorage.setItem("audeando.windowsBridge.url", bridgeUrl.trim());
     await simulatorSession.disconnect();
     await realSession.connect({ host, port, timeoutMs: 3500, reconnect: true });
   };
