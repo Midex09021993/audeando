@@ -13,7 +13,7 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,12 @@ jobs:
         run: npm install
       - name: ESLint
         run: npm run lint
+      - name: TypeScript
+        if: always()
+        run: npx tsc -p tsconfig.app.json --noEmit
       - name: Tests
+        if: always()
         run: npm run test
       - name: Production build
+        if: always()
         run: npm run build
