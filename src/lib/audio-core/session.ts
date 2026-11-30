@@ -1,4 +1,4 @@
-import type { ConnectionListener, ConnectionOptions, ConnectionSnapshot, ControlValue, DeviceAdapter, DatagramTransport, MixerState, StateListener } from "./types";
+import type { ConnectionListener, ConnectionOptions, ConnectionSnapshot, ControlValue, DeviceAdapter, DatagramTransport, MixerState, OscMessage, StateListener } from "./types";
 import { decodeOscMessage, encodeOscMessage } from "./osc/codec";
 
 /**
@@ -9,7 +9,7 @@ export class AudioDeviceSession {
   private snapshot: ConnectionSnapshot = { state: "disconnected" };
   private mixerState: MixerState = { updatedAt: 0, values: {} };
   private readonly connectionListeners = new Set<ConnectionListener>();
-  private readonly stateListeners = new Set<StateListener>();
+  private readonly stateListeners = new Set<StateListener>();\n  private readonly oscListeners = new Set<(message: OscMessage) => void>();
   private unsubscribeTransport?: () => void;
   private remoteRefreshTimer?: ReturnType<typeof setInterval>;
   private handshakeResolver?: (snapshot: ConnectionSnapshot) => void;
