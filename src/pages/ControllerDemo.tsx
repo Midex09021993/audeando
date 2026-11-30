@@ -55,11 +55,8 @@ const ControllerDemo = () => {
   const [mixerState, setMixerState] = useState<MixerState>({ updatedAt: 0, values: {} });
   const simulator = useMemo(() => new MR18SimulatorTransport(), []);
   const simulatorSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), simulator), [simulator]);
-  const realTransport = useMemo(() => {
-    const bridge = getNativeUdpBridge();
-    return bridge ? new NativeBridgeDatagramTransport(bridge) : new WindowsBridgeDatagramTransport(bridgeUrl);
-  }, [bridgeUrl]);
-  const realSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), realTransport), [realTransport]);
+  const realSession = getSharedMixerSession(bridgeUrl);
+
   const session = connectionMode === "real" ? realSession : simulatorSession;
   const nativeAvailable = Boolean(getNativeUdpBridge());
   useEffect(() => {
@@ -91,7 +88,8 @@ const ControllerDemo = () => {
     setConnectionMode("real");
     window.localStorage.setItem("audeando.windowsBridge.url", bridgeUrl.trim());
     await simulatorSession.disconnect();
-    await realSession.connect({ host, port, timeoutMs: 3500, reconnect: true });
+    const shared = getSharedMixerSession(bridgeUrl.trim());
+    await shared.connect({ host, port, timeoutMs: 3500, reconnect: true });
   };
   const disconnectMixer = async () => { if (connectionMode === "real") await disconnectSharedMixer(); else await simulatorSession.disconnect(); };
   const visibleChannels = useMemo(() => {
