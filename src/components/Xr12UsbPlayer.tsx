@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, AlertCircle, Radio, ExternalLink } from "lucide-react";
+import { Usb, RefreshCw, Folder, Music2, Play, SkipBack, SkipForward, ChevronLeft, AlertCircle, Radio, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import type { OscMessage, ConnectionSnapshot } from "@/lib/audio-core/types";
@@ -120,11 +120,13 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         setCommandStatus("Solicitud de carpeta enviada · esperando respuesta OSC");
       } else {
         await send("/-action/recselect", [entry.index]);
-        setCommandStatus("Selección enviada · enviando PLAY…");
-        await send("/-stat/tape/state", [2]);
         setSelected(entry.index);
-        publishUsbPlayback({ state: 2, file: entry.name });
-        setCommandStatus("Comandos enviados · esperando confirmación de la XR12");
+        setCommandStatus(`Selección/ejecución enviada (${entry.index}) · consultando confirmación…`);
+        await Promise.all([
+          send("/-stat/tape/state"),
+          send("/-stat/tape/file"),
+          send("/-stat/tape/etime"),
+        ]);
       }
     } catch (e) { const message = e instanceof Error ? e.message : "No se pudo enviar el comando."; setError(message); setCommandStatus(`Error al enviar comando: ${message}`); }
   };
@@ -139,9 +141,11 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     try { await session.sendControl({ channel: "usb:17", control, value: control === "fader" ? Number(value) / 100 : control === "pan" ? Number(value) / 100 : value }); }
     catch (e) { setError(e instanceof Error ? e.message : "Control USB no disponible"); }
   };
-  const control = async (state: number) => {
-    try { await send("/-stat/tape/state", [state]); publishUsbPlayback({ state }); setCommandStatus(`Comando ${statusLabels[state] ?? state} enviado · esperando respuesta OSC`); }
-    catch (e) { const message = e instanceof Error ? e.message : "Control no disponible"; setError(message); setCommandStatus(`Error: ${message}`); }
+  const replaySelected = async () => {
+    if (selected === null) { setCommandStatus("Selecciona primero una pista de la biblioteca USB."); return; }
+    const entry = entries.find(item => item.index === selected && !item.folder);
+    if (!entry) { setCommandStatus("La pista seleccionada ya no está en la lista. Actualiza la biblioteca."); return; }
+    await openEntry(entry);
   };
   const skip = async (direction: -1 | 1) => {
     try { await send("/-action/playtrack", [direction]); }
@@ -161,7 +165,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       <div className="max-h-56 overflow-auto divide-y rounded-xl border">
         {fileEntries.length===0?<p className="p-4 text-center text-xs text-[#86868b]">Consultando archivos… o carpeta vacía.</p>:fileEntries.map(entry=><button key={entry.index} onClick={()=>void openEntry(entry)} className={`w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-[#f5f5f7] ${selected===entry.index?"bg-[#b99a55]/10":""}`}><span className="text-[#9b7837]">{entry.folder?<Folder size={17}/>:<Music2 size={17}/>}</span><span className="flex-1 text-sm truncate">{entry.name}</span><span className="text-xs text-[#86868b]">{entry.folder?"Abrir":"Reproducir"}</span></button>)}
       </div>
-      <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2"><SkipBack size={18}/></button><button onClick={()=>void control(tapeState===2?1:2)} className="rounded-full bg-[#b99a55] text-white p-3">{tapeState===2?<Pause size={20}/>:<Play size={20}/>}</button><button onClick={()=>void skip(1)} className="p-2"><SkipForward size={18}/></button></div><div className="rounded-xl border border-[#d2d2d7] p-3 space-y-3"><div className="flex items-center justify-between text-xs"><span className="font-medium">XR12 · USB Stereo Return 17/18</span><button onClick={()=>{const next=!usbMuted;setUsbMuted(next);void updateUsbControl("mute",next);}} className={usbMuted?"rounded bg-red-500 text-white px-2 py-1":"rounded border px-2 py-1"}>{usbMuted?"MUTED":"MUTE"}</button></div><label className="block text-xs text-[#6e6e73]">Nivel USB · {usbLevel}%<input type="range" min="0" max="100" value={usbLevel} onChange={e=>{const v=Number(e.target.value);setUsbLevel(v);void updateUsbControl("fader",v);}} className="w-full accent-[#b99a55]"/></label><label className="block text-xs text-[#6e6e73]">Balance L/R · {usbBalance}%<input type="range" min="0" max="100" value={usbBalance} onChange={e=>{const v=Number(e.target.value);setUsbBalance(v);void updateUsbControl("pan",v);}} className="w-full accent-[#b99a55]"/></label><p className="text-[10px] text-[#86868b]">Control OSC del retorno USB XR12 · validación física pendiente.</p></div>
+      <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2" aria-label="Pista anterior"><SkipBack size={18}/></button><button onClick={()=>void replaySelected()} disabled={selected===null} className="rounded-full bg-[#b99a55] text-white p-3 disabled:opacity-40" aria-label="Reproducir pista seleccionada"><Play size={20}/></button><button onClick={()=>void skip(1)} className="p-2" aria-label="Pista siguiente"><SkipForward size={18}/></button></div><div className="rounded-xl border border-[#d2d2d7] p-3 space-y-3"><div className="flex items-center justify-between text-xs"><span className="font-medium">XR12 · USB Stereo Return 17/18</span><button onClick={()=>{const next=!usbMuted;setUsbMuted(next);void updateUsbControl("mute",next);}} className={usbMuted?"rounded bg-red-500 text-white px-2 py-1":"rounded border px-2 py-1"}>{usbMuted?"MUTED":"MUTE"}</button></div><label className="block text-xs text-[#6e6e73]">Nivel USB · {usbLevel}%<input type="range" min="0" max="100" value={usbLevel} onChange={e=>{const v=Number(e.target.value);setUsbLevel(v);void updateUsbControl("fader",v);}} className="w-full accent-[#b99a55]"/></label><label className="block text-xs text-[#6e6e73]">Balance L/R · {usbBalance}%<input type="range" min="0" max="100" value={usbBalance} onChange={e=>{const v=Number(e.target.value);setUsbBalance(v);void updateUsbControl("pan",v);}} className="w-full accent-[#b99a55]"/></label><p className="text-[10px] text-[#86868b]">Control OSC del retorno USB XR12 · validación física pendiente.</p></div>
       <div className="text-xs text-[#6e6e73] text-center">Estado: {statusLabels[tapeState ?? 0] || "Desconocido"} · {tapeFile || "Sin pista"} · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</div>
     </div>}
     {connected && mounted===false && <p className="text-xs text-[#6e6e73]">Inserta una memoria USB compatible y pulsa Actualizar biblioteca.</p>}
