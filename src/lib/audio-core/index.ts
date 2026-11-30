@@ -10,3 +10,5 @@ export * from "./osc/simulator-transport";
 
 export * from "./osc/native-runtime";
 export * from "./osc/windows-bridge-transport";
+
+export * from "./shared-session";
