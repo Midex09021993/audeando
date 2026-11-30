@@ -9,7 +9,12 @@ const time = (value: number) => new Date(value).toLocaleTimeString([], { hour12:
 const formatEndpoint = (connection: ConnectionSnapshot, savedHost = "") => `${connection.host?.trim() || savedHost || "Destino sin configurar"}:${connection.port ?? 10024}`;
 const stateLabel: Record<ConnectionSnapshot["state"], string> = { connected: "Conectada", connecting: "Conectando", reconnecting: "Reconectando", disconnected: "Desconectada", error: "Error de conexión" };
 
-export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, session, connection: fallbackConnection }: Props) {\n  const [liveConnection, setLiveConnection] = useState<ConnectionSnapshot>(() => session.connection);\n  const [savedHost, setSavedHost] = useState(() => typeof window === "undefined" ? "" : window.localStorage.getItem("audeando.mr18.ip") || "");\n  useEffect(() => session.onConnection(setLiveConnection), [session]);\n  useEffect(() => { if (open && typeof window !== "undefined") setSavedHost(window.localStorage.getItem("audeando.mr18.ip") || ""); }, [open]);\n  const connection = liveConnection.state !== "disconnected" || !fallbackConnection ? liveConnection : fallbackConnection;
+export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, session, connection: fallbackConnection }: Props) {
+  const [liveConnection, setLiveConnection] = useState<ConnectionSnapshot>(() => session.connection);
+  const [savedHost, setSavedHost] = useState(() => typeof window === "undefined" ? "" : window.localStorage.getItem("audeando.mr18.ip") || "");
+  useEffect(() => session.onConnection(setLiveConnection), [session]);
+  useEffect(() => { if (open && typeof window !== "undefined") setSavedHost(window.localStorage.getItem("audeando.mr18.ip") || ""); }, [open]);
+  const connection = liveConnection.state !== "disconnected" || !fallbackConnection ? liveConnection : fallbackConnection;
   const [entries, setEntries] = useState<OscDiagnosticEntry[]>([]);
   const [latency, setLatency] = useState<number | null>(null);
   const [pinging, setPinging] = useState(false);
