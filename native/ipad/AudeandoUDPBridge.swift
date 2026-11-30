@@ -24,11 +24,21 @@ final class AudeandoUDPBridge: NSObject, WKScriptMessageHandler {
                 respond(id, false, "UDP no está conectado."); return
             }
             let data = Data(payload.map { UInt8(truncating: $0) })
-            connection.send(content: data, completion: .contentProcessed { error in
-                self.respond(id, error == nil, error?.localizedDescription)
-            })
+            queue.async {
+                guard let activeConnection = self.connection else {
+                    self.respond(id, false, "UDP no está conectado.")
+                    return
+                }
+                activeConnection.send(content: data, completion: .contentProcessed { error in
+                    self.respond(id, error == nil, error?.localizedDescription)
+                })
+            }
         case "close":
-            connection?.cancel(); connection = nil; respond(id, true, nil)
+            queue.async {
+                self.connection?.cancel()
+                self.connection = nil
+                self.respond(id, true, nil)
+            }
         default:
             respond(id, false, "Método no reconocido.")
         }
@@ -70,6 +80,6 @@ final class AudeandoUDPBridge: NSObject, WKScriptMessageHandler {
     private func dispatch(_ event: String, _ data: [String: Any]) {
         guard let webView, let jsonData = try? JSONSerialization.data(withJSONObject: data),
               let json = String(data: jsonData, encoding: .utf8) else { return }
-        DispatchQueue.main.async { webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('(event)', { detail: (json) }));") }
+        DispatchQueue.main.async { webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('\\(event)', { detail: \\(json) }));") }
     }
 }
