@@ -18,7 +18,23 @@ DEFAULT_ALLOWED_ORIGINS = [
     "http://localhost:8000", "http://127.0.0.1:8000",
     "http://localhost:5173", "http://127.0.0.1:5173",
 ]
-configured_origins = [origin.strip().rstrip("/") for origin in os.environ.get("AUDEANDO_ALLOWED_ORIGINS", "").split(";") if origin.strip()]
+from urllib.parse import urlsplit
+
+def normalize_origin(value: str) -> str | None:
+    """Convert a supplied URL/path to the browser Origin (scheme + host + port)."""
+    try:
+        parsed = urlsplit(value.strip())
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return None
+        return f"{parsed.scheme}://{parsed.netloc}".lower()
+    except ValueError:
+        return None
+
+configured_origins = [
+    normalized
+    for origin in os.environ.get("AUDEANDO_ALLOWED_ORIGINS", "").split(";")
+    if (normalized := normalize_origin(origin))
+]
 ALLOWED_ORIGINS = list(dict.fromkeys(DEFAULT_ALLOWED_ORIGINS + configured_origins))
 
 class StaticHandler(SimpleHTTPRequestHandler):
