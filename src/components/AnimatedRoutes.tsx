@@ -30,6 +30,14 @@ const AnimatedRoutes = () => {
           }
         />
         <Route
+          path="/records"
+          element={
+            <PageTransition>
+              <DelgadoRecords />
+            </PageTransition>
+          }
+        />
+        <Route
           path="/browse"
           element={
             <PageTransition>
