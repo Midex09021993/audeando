@@ -336,7 +336,7 @@ const Landing = () => {
             rel="noopener noreferrer"
             className="hover:text-foreground transition-colors"
           >
-            KEISH Design Studio
+            Delgado Records
           </a>
           {" "}⋆˚꩜｡
         </span>
