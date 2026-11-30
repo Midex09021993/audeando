@@ -8,7 +8,7 @@ import { publishUsbPlayback, getUsbPlaybackSnapshot } from "@/lib/audio-core/sha
 
 type UsbEntry = { index: number; name: string; folder: boolean };
 
-const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
+const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
 const statusLabels = ["Detenido", "Pausa", "Reproduciendo", "Pausa grabación", "Grabando", "Avance", "Rebobinando"];
 
 export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession }) {
