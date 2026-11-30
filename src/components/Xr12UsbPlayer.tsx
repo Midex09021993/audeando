@@ -25,6 +25,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
   const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
+  const [selectingIndex, setSelectingIndex] = useState<number | null>(null);
   const pendingSelectionRef = useRef<{ index: number; name: string } | null>(null);
   const [diagnostics, setDiagnostics] = useState<OscDiagnosticEntry[]>([]);
   const listingKeyRef = useRef("");
@@ -106,9 +107,10 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       publishUsbPlayback({ file: nextFile });
       const pending = pendingSelectionRef.current;
       if (pending && nextFile) {
-        const reportedName = nextFile.split(/[\\/]/).pop()?.toLowerCase() ?? "";
-        const requestedName = pending.name.toLowerCase();
-        if (reportedName === requestedName || reportedName.includes(requestedName) || requestedName.includes(reportedName)) {
+        const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
+        const reportedName = normalizeTrackName(nextFile);
+        const requestedName = normalizeTrackName(pending.name);
+        if (reportedName === requestedName) {
           setSelected(pending.index);
           publishUsbPlayback({ selectedIndex: pending.index, file: nextFile });
           setCommandStatus(`Pista confirmada por XR12 · ${pending.name}`);
@@ -156,20 +158,24 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       } else {
         // Don't mark the row selected until the XR12 reports the requested file.
         pendingSelectionRef.current = { index: entry.index, name: entry.name };
-        setCommandStatus(`Solicitando selección · ${entry.name}`);
+        setSelectingIndex(entry.index);
+        setCommandStatus(`Seleccionando y preparando reproducción · ${entry.name}`);
         await send("/-action/recselect", [entry.index]);
-        await new Promise(resolve => window.setTimeout(resolve, 350));
-        await send("/-stat/tape/file");
-        await send("/-stat/tape/state");
-        await send("/-stat/tape/etime");
-        window.setTimeout(() => {
-          if (pendingSelectionRef.current?.index === entry.index) {
-            setCommandStatus(`La XR12 no confirmó ${entry.name}. Actualiza biblioteca o vuelve a seleccionarla.`);
-            pendingSelectionRef.current = null;
-          }
-        }, 1800);
+        // recselect chooses the indexed file; explicitly start playback after the selection command.
+        await new Promise(resolve => window.setTimeout(resolve, 300));
+        await send("/-stat/tape/state", [2]);
+        for (let attempt = 0; attempt < 5; attempt++) {
+          await new Promise(resolve => window.setTimeout(resolve, 250));
+          await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime")]);
+          if (!pendingSelectionRef.current) break;
+        }
+        if (pendingSelectionRef.current?.index === entry.index) {
+          setCommandStatus(`Comando enviado, pero la XR12 aún no confirma la pista: ${entry.name}. Revisa OSC.`);
+          pendingSelectionRef.current = null;
+        }
+        setSelectingIndex(null);
       }
-    } catch (e) { const message = e instanceof Error ? e.message : "No se pudo enviar el comando."; setError(message); setCommandStatus(`Error al enviar comando: ${message}`); }
+    } catch (e) { const message = e instanceof Error ? e.message : "No se pudo enviar el comando."; setError(message); setCommandStatus(`Error al enviar comando: ${message}`); setSelectingIndex(null); pendingSelectionRef.current = null; }
   };
 
   const parent = async () => {
@@ -209,7 +215,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     {connected && mounted && <div className="space-y-2">
       <div className="flex items-center gap-2"><button onClick={()=>void parent()} disabled={!path || path==="/"} className="rounded-lg border px-2 py-1.5 text-xs disabled:opacity-40"><ChevronLeft size={14} className="inline"/> Atrás</button><span className="text-xs text-[#6e6e73] flex-1 truncate">{path||"/"}</span></div>
       <div className="max-h-56 overflow-auto divide-y rounded-xl border">
-        {fileEntries.length===0?<p className="p-4 text-center text-xs text-[#86868b]">Consultando archivos… o carpeta vacía.</p>:fileEntries.map(entry=><button key={entry.index} onClick={()=>void openEntry(entry)} className={`w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-[#f5f5f7] ${selected===entry.index?"bg-[#b99a55]/10":""}`}><span className="text-[#9b7837]">{entry.folder?<Folder size={17}/>:<Music2 size={17}/>}</span><span className="flex-1 text-sm truncate">{entry.name}</span><span className="text-xs text-[#86868b]">{entry.folder?"Abrir":"Reproducir"}</span></button>)}
+        {fileEntries.length===0?<p className="p-4 text-center text-xs text-[#86868b]">Consultando archivos… o carpeta vacía.</p>:fileEntries.map(entry=><button key={entry.index} disabled={selectingIndex!==null&&!entry.folder} onClick={()=>void openEntry(entry)} className={`w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-[#f5f5f7] disabled:opacity-60 ${selected===entry.index?"bg-[#b99a55]/10":""} ${selectingIndex===entry.index?"ring-1 ring-inset ring-[#b99a55]":""}`}><span className="text-[#9b7837]">{entry.folder?<Folder size={17}/>:selectingIndex===entry.index?<RefreshCw size={16} className="animate-spin"/>:<Music2 size={17}/>}</span><span className="flex-1 text-sm truncate">{entry.name}</span><span className="text-xs font-medium text-[#9b7837]">{entry.folder?"Abrir":selectingIndex===entry.index?"Conectando…":"Seleccionar y reproducir"}</span></button>)}
       </div>
       <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2" aria-label="Pista anterior"><SkipBack size={18}/></button><button onClick={()=>void transport(0,"Stop")} className="p-2 text-[#6e6e73]" aria-label="Detener reproducción USB"><Square size={17}/></button><button onClick={()=>void transport(1,"Pausa")} className="p-2 text-[#6e6e73]" aria-label="Pausar reproducción USB"><Pause size={18}/></button><button onClick={()=>void transport(2,"Play")} disabled={selected===null} className="rounded-full bg-[#b99a55] text-white p-3 disabled:opacity-40" aria-label="Reproducir pista seleccionada"><Play size={20}/></button><button onClick={()=>void skip(1)} className="p-2" aria-label="Pista siguiente"><SkipForward size={18}/></button></div><div className="rounded-xl border border-[#d2d2d7] p-3 space-y-3"><div className="flex items-center justify-between text-xs"><span className="font-medium">XR12 · USB Stereo Return 17/18</span><button onClick={()=>{const next=!usbMuted;setUsbMuted(next);void updateUsbControl("mute",next);}} className={usbMuted?"rounded bg-red-500 text-white px-2 py-1":"rounded border px-2 py-1"}>{usbMuted?"MUTED":"MUTE"}</button></div><label className="block text-xs text-[#6e6e73]">Nivel USB · {usbLevel}%<input type="range" min="0" max="100" value={usbLevel} onChange={e=>{const v=Number(e.target.value);setUsbLevel(v);void updateUsbControl("fader",v);}} className="w-full accent-[#b99a55]"/></label><label className="block text-xs text-[#6e6e73]">Balance L/R · {usbBalance}%<input type="range" min="0" max="100" value={usbBalance} onChange={e=>{const v=Number(e.target.value);setUsbBalance(v);void updateUsbControl("pan",v);}} className="w-full accent-[#b99a55]"/></label><p className="text-[10px] text-[#86868b]">Control OSC del retorno USB XR12 · validación física pendiente.</p></div>
       <div className="text-xs text-[#6e6e73] text-center">Estado: {statusLabels[tapeState ?? 0] || "Desconocido"} · {tapeFile || "Sin pista"} · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</div>
