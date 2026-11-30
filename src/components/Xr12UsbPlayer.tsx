@@ -39,9 +39,9 @@ export default function Xr12UsbPlayer() {
       send("/-stat/tape/state"),
       send("/-stat/tape/file"),
       send("/-stat/tape/etime"),
-      send("/ch/17/mix/fader"),
-      send("/ch/17/mix/on"),
-      send("/ch/17/mix/pan"),
+      send("/rtn/aux/mix/fader"),
+      send("/rtn/aux/mix/on"),
+      send("/rtn/aux/mix/pan"),
     ]).catch(e => setError(e instanceof Error ? e.message : "No se pudo consultar la XR12."));
   }, [session, send]);
 
@@ -79,9 +79,9 @@ export default function Xr12UsbPlayer() {
     } else if (message.address === "/-stat/tape/state") setTapeState(Number(value));
     else if (message.address === "/-stat/tape/file") setTapeFile(String(value ?? ""));
     else if (message.address === "/-stat/tape/etime") setElapsed(Number(value));
-    else if (message.address === "/ch/17/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
-    else if (message.address === "/ch/17/mix/on") setUsbMuted(Number(value) === 0);
-    else if (message.address === "/ch/17/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
+    else if (message.address === "/rtn/aux/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
+    else if (message.address === "/rtn/aux/mix/on") setUsbMuted(Number(value) === 0);
+    else if (message.address === "/rtn/aux/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
   }, [loadEntries]);
 
   useEffect(() => {
