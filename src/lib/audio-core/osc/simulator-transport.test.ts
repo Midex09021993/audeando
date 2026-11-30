@@ -11,7 +11,7 @@ describe("MR18SimulatorTransport", () => {
     await sim.send(encodeOscMessage({ address: "/info", args: [] }));
     expect(received).toEqual(["/info"]);
     await sim.send(encodeOscMessage({ address: "/xremote", args: [] }));
-    expect(received).toHaveLength(55); // /info + fader/on/pan for 18 inputs
+    expect(received).toHaveLength(73); // /info + fader/on/pan/solo for 18 inputs
     expect(received).toContain("/ch/18/mix/pan");
   });
 
