@@ -88,7 +88,7 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
     try { await navigator.clipboard.writeText(text); } catch { /* clipboard permission may be unavailable */ }
   };
   return <div className="fixed inset-0 z-[75] bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-5" onClick={onClose}>
-    <section onClick={e=>e.stopPropagation()} className="w-full max-w-5xl max-h-[94dvh] rounded-2xl border border-white/10 bg-[#171a1d] shadow-2xl flex flex-col overflow-hidden">
+    <section ref={panelRef} onClick={e=>e.stopPropagation()} style={windowPosition ? { position: "fixed", left: windowPosition.left, top: windowPosition.top, margin: 0 } : undefined} className="w-full max-w-5xl max-h-[94dvh] rounded-2xl border border-white/10 bg-[#171a1d] shadow-2xl flex flex-col overflow-hidden">
       <header onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp} onPointerCancel={onHeaderPointerUp} className="flex items-center justify-between px-4 py-3 border-b border-white/10 cursor-grab active:cursor-grabbing select-none touch-none">
         <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-[#d2a64f]/10 border border-[#d2a64f]/20 flex items-center justify-center text-[#d2a64f]"><Activity size={17}/></div><div><div className="text-[10px] tracking-widest text-white/40">AUDEANDO · XR12</div><h2 className="font-semibold">Diagnóstico OSC</h2></div></div>
         <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-white/50" aria-label="Cerrar"><X size={18}/></button>
