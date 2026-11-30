@@ -21,7 +21,8 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [selected, setSelected] = useState<number | null>(() => getUsbPlaybackSnapshot().selectedIndex);
   const [tapeState, setTapeState] = useState<number | null>(() => getUsbPlaybackSnapshot().state);
   const [tapeFile, setTapeFile] = useState(() => getUsbPlaybackSnapshot().file);
-  const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);\n  const [duration, setDuration] = useState(0);
+  const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);
+  const [duration, setDuration] = useState(0);
   const [usbLevel, setUsbLevel] = useState(72);
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
@@ -54,6 +55,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       send("/-stat/tape/state"),
       send("/-stat/tape/file"),
       send("/-stat/tape/etime"),
+      send("/-stat/tape/rtime"),
       send("/rtn/aux/mix/fader"),
       send("/rtn/aux/mix/on"),
       send("/rtn/aux/mix/pan"),
@@ -111,7 +113,6 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       const nextFile = String(value ?? "");
       setTapeFile(nextFile);
       publishUsbPlayback({ file: nextFile });
-      const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
       const reportedName = normalizeTrackName(nextFile);
       const matchingEntry = entries.find(entry => !entry.folder && normalizeTrackName(entry.name) === reportedName);
       const pending = pendingSelectionRef.current;
@@ -134,11 +135,25 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       const nextElapsed = Number(value);
       setElapsed(nextElapsed);
       publishUsbPlayback({ elapsed: nextElapsed });
+    } else if (message.address === "/-stat/tape/rtime") {
+      const nextDuration = Number(value);
+      if (Number.isFinite(nextDuration) && nextDuration >= 0) setDuration(nextDuration);
     }
     else if (message.address === "/rtn/aux/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
     else if (message.address === "/rtn/aux/mix/on") setUsbMuted(Number(value) === 0);
     else if (message.address === "/rtn/aux/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
-  }, [loadEntries, entries]);\n\n  // Reconcile delayed USB directory responses with the file already reported by the XR12.\n  useEffect(() => {\n    if (!tapeFile || pendingSelectionRef.current) return;\n    const reportedName = normalizeTrackName(tapeFile);\n    const matchingEntry = entries.find(entry => !entry.folder && normalizeTrackName(entry.name) === reportedName);\n    if (matchingEntry && matchingEntry.index !== selected) {\n      setSelected(matchingEntry.index);\n      publishUsbPlayback({ selectedIndex: matchingEntry.index, file: tapeFile });\n    }\n  }, [entries, tapeFile, selected]);
+  }, [loadEntries, entries]);
+
+  // Reconcile delayed USB directory responses with the file already reported by the XR12.
+  useEffect(() => {
+    if (!tapeFile || pendingSelectionRef.current) return;
+    const reportedName = normalizeTrackName(tapeFile);
+    const matchingEntry = entries.find(entry => !entry.folder && normalizeTrackName(entry.name) === reportedName);
+    if (matchingEntry && matchingEntry.index !== selected) {
+      setSelected(matchingEntry.index);
+      publishUsbPlayback({ selectedIndex: matchingEntry.index, file: tapeFile });
+    }
+  }, [entries, tapeFile, selected]);
 
   useEffect(() => {
     setConnection(session.connection);
