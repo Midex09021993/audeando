@@ -96,18 +96,21 @@ const ControllerDemo = () => {
                     </div>
                   </div>
                   <div className="flex-1 min-h-0 flex items-stretch justify-center gap-1 px-1 relative overflow-hidden">
-                    <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">
-                      {["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="relative text-right leading-none">{mark}<span className="absolute right-[-4px] top-1/2 w-1 h-px bg-white/25"/></span>)}
+                    <div className="w-5 shrink-0 relative flex flex-col justify-between py-2 text-[8px] font-mono text-white/55">
+                      {["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="relative text-right leading-none">{mark}<span className="absolute right-[-5px] top-1/2 w-1.5 h-px bg-white/35"/></span>)}
                     </div>
                     <div className="flex-1 min-w-0 relative flex justify-center py-2">
-                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
-                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
-                      <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-7 h-full" />
+                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[4px] rounded-full bg-[#08090a] border border-white/[0.08] shadow-[inset_0_0_2px_#ffffff18]"/>
+                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.12]"/>
+                      <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full" />
                     </div>
-                    <div className="w-2.5 shrink-0 my-2 rounded-sm overflow-hidden bg-[#08090a] border border-white/[0.04] relative">
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#14834d] via-[#b4a629] to-[#c83c32] opacity-65"/>
-                      <div className="absolute inset-x-0 bottom-0 bg-[#111315] transition-all duration-300" style={{height:`${100-(channel.muted?0:Math.max(8,(channel.id*17+channel.level*3)%82))}%`}}/>
-                      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/80 shadow-[0_0_4px_white]" style={{bottom:`${channel.muted?0:Math.max(8,(channel.id*17+channel.level*3)%82)}%`}}/>
+                    <div className="w-2.5 shrink-0 my-2 flex flex-col-reverse gap-[2px] rounded-sm bg-[#090b0c] border border-white/[0.06] p-[2px] overflow-hidden" aria-label="Medidor de señal simulado">
+                      {Array.from({length:24},(_,n)=>{
+                        const level=channel.muted?0:Math.max(2,Math.min(18,Math.floor((channel.id*5+channel.level*0.16)%19)));
+                        const active=n<level;
+                        const color=n>=21?"#e85b50":n>=17?"#d6b34e":"#36a487";
+                        return <span key={n} className="flex-1 min-h-[2px] rounded-[1px] transition-colors duration-150" style={{background:active?color:"#202426",opacity:active?0.95:0.85,boxShadow:active&&n>=21?"0 0 3px #e85b50":active&&n>=17?"0 0 2px #d6b34e":"none"}}/>;
+                      })}
                     </div>
                   </div>
                   <div className="h-4 shrink-0 text-center font-mono text-[9px] text-white/55">{db(channel.level)} dB</div>
