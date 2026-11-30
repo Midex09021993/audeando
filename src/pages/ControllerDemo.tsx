@@ -122,7 +122,7 @@ const ControllerDemo = () => {
       </header>
 
       <div className="h-8 shrink-0 border-b border-white/10 flex items-center justify-between px-2 md:px-4 bg-[#141619] gap-2">
-        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS XR12 / MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">18 canales · 6 buses · Main LR</span></div>
+        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS XR12 / MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">Entradas · Buses · Main LR</span></div>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => <button key={t} onClick={() => setSection(t)} className={`px-3 py-2 text-[10px] font-semibold tracking-wider rounded-sm whitespace-nowrap ${section===t ? "text-[#e2bd71] border-b-2 border-[#d2a64f] bg-white/[0.03]" : "text-white/40 hover:text-white/70"}`}>{t}</button>)}
         </div>
