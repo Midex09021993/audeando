@@ -1,19 +1,33 @@
-# AUDEANDO iPad Native UDP Bridge (starter)
+# AUDEANDO iPad Native UDP Bridge
 
-This folder contains the native Swift implementation for the iPad shell. It uses Apple's Network.framework and WKWebView message handlers—no third-party UDP dependency.
+This repository includes the SwiftUI/WKWebView shell source for an iPad build. The native bridge uses Apple's Network.framework UDP client and exposes a byte-level bridge to the existing OSC codec in the web app.
 
-## Files
-- `AudeandoiPadApp.swift`: SwiftUI app entry.
-- `AudeandoWebView.swift`: embeds the built Vite app and injects `window.audeandoNativeUdp`.
-- `AudeandoUDPBridge.swift`: UDP send/receive bridge.
-- `Info.plist`: local-network privacy description.
+## Prepare the local web bundle
+On macOS with Node installed, run from the repository root:
 
-## Build preparation
-1. On a Mac with Xcode, create a new iOS App project named **AudeandoiPad**, SwiftUI, and place these Swift files in its app target (replace the generated app entry).
-2. Add `Info.plist` privacy key `NSLocalNetworkUsageDescription` from this folder.
-3. From the repository root, run `npm ci && npm run build`.
-4. Copy the generated `dist` directory into the Xcode app target and rename the folder reference to **web** (ensure `index.html` and assets retain relative paths).
-5. Run on iPad, allow Local Network access, and connect the iPad + MR18 to the same Wi-Fi.
-6. The web interface detects `window.audeandoNativeUdp`; the bridge uses UDP/OSC and receives packets asynchronously.
+```bash
+npm ci
+npm run build:ipad
+native/ipad/prepare-web.sh
+```
 
-**Important:** This is native source, not a signed/buildable Xcode project yet. An Xcode project must be created on macOS and signing configured before installation on iPad.
+The generated `native/ipad/web` directory is ignored by Git. Add it to Xcode as a folder reference (blue folder), include it in the app target's Copy Bundle Resources, and keep the folder name `web`.
+
+## Create the Xcode app (one-time)
+1. In Xcode, create an iOS App project named `AudeandoiPad`, SwiftUI interface, Swift language.
+2. Add `AudeandoiPadApp.swift`, `AudeandoWebView.swift`, and `AudeandoUDPBridge.swift` to the app target. Replace the generated app entry with the supplied entry.
+3. Add the local-network permission description from `Info.plist` to the app target's Info settings / plist.
+4. Set deployment target to iOS 16.4 or newer (the web view enables Web Inspector for development).
+5. Add the prepared `web` folder to Copy Bundle Resources.
+6. Choose the iPad, select a development team for signing, and build/run.
+
+## Connect the MR18
+- iPad and MR18 must share the same Wi-Fi network.
+- Find the console's IP in its network settings.
+- In AUDEANDO's connection panel, enter the IP and UDP port `10024`.
+- Accept the iPadOS Local Network permission prompt.
+- Connection is confirmed by OSC `/info`; opening UDP alone is not treated as success.
+
+## Current limitations
+- This source provides the native transport shell, but this repository does not yet contain a generated `.xcodeproj`, signing configuration, or a tested iPad build. These require macOS/Xcode and must be verified on-device.
+- The native bridge currently provides raw UDP send/receive. OSC decoding, session handshake and mixer controls remain in the TypeScript audio-core.
