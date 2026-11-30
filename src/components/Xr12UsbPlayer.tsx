@@ -37,6 +37,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const refresh = useCallback((forceListing = false) => {
     if (!session.connection.state || session.connection.state !== "connected") return;
     setError("");
+    if (forceListing) forceListingRef.current = true;
     void Promise.all([
       send("/-stat/usbmounted"),
       send("/-stat/usb/path"),
@@ -51,6 +52,10 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   }, [session, send]);
 
   const loadEntries = useCallback((total: number) => {
+    const key = `${currentPathRef.current}|${total}`;
+    if (!forceListingRef.current && listingKeyRef.current === key) return;
+    forceListingRef.current = false;
+    listingKeyRef.current = key;
     setEntries([]);
     if (total <= 0) return;
     const n = Math.min(total, 200);
