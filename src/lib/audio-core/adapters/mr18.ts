@@ -23,11 +23,11 @@ export class MR18Adapter implements DeviceAdapter {
     const ch = channelNumber(control.channel); const root = `/ch/${ch}/mix`;
     switch (control.control) {
       case "fader": if(typeof control.value!=="number") throw new Error("Fader value must be numeric"); return [{address:`${root}/fader`,args:[normalizeFader(control.value)]}];
-      case "mute": return [{address:`${root}/on`,args:[control.value === true]}];
+      case "mute": return [{address:`${root}/on`,args:[control.value === true ? 1 : 0]}];
       case "solo": return [{address:`/ch/${ch}/solo`,args:[control.value === true]}];
       case "pan": if(typeof control.value!=="number") throw new Error("Pan value must be numeric"); return [{address:`${root}/pan`,args:[Math.max(0,Math.min(1,control.value))]}];
       case "gain": if(typeof control.value!=="number") throw new Error("Gain must be numeric"); return [{address:`/ch/${ch}/preamp/gain`,args:[control.value]}];
-      case "phantom": return [{address:`/ch/${ch}/preamp/phantom`,args:[control.value===true]}];
+      case "phantom": return [{address:`/ch/${ch}/preamp/phantom`,args:[control.value===true ? 1 : 0]}];
       default: throw new Error(`MR18 adapter: control not mapped yet (${control.control})`);
     }
   }
