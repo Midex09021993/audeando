@@ -35,3 +35,6 @@ export interface DatagramTransport {
 export type StateListener = (state: MixerState) => void;
 export type ConnectionListener = (snapshot: ConnectionSnapshot) => void;
 export const controlKey = (channel: ChannelId, control: ControlKind) => `${channel}:${control}`;
+
+export type OscDiagnosticEntry = { id: number; direction: "tx" | "rx"; timestamp: number; address: string; args: readonly OscArgument[]; note?: string };
+export type OscDiagnosticListener = (entry: OscDiagnosticEntry) => void;
