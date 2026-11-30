@@ -20,7 +20,7 @@ final class AudeandoUDPBridge: NSObject, WKScriptMessageHandler {
             }
             open(host, UInt16(port), id)
         case "send":
-            guard let payload = command["payload"] as? [NSNumber], let connection else {
+            guard let payload = command["payload"] as? [NSNumber] else {
                 respond(id, false, "UDP no está conectado."); return
             }
             let data = Data(payload.map { UInt8(truncating: $0) })
