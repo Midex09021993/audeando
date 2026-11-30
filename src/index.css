@@ -370,19 +370,24 @@
 .vertical-fader::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 30px;
-  height: 12px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #e7e9eb, #9ca0a4);
-  border: 1px solid #85898d;
-  box-shadow: 0 2px 4px #0008;
+  width: 34px;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f5 22%, #d8dadd 48%, #aeb3b8 76%, #8c9298 100%);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 1px 0 rgba(255,255,255,.65) inset, 0 -1px 0 rgba(0,0,0,.14) inset, 0 2px 3px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.22);
+  transition: filter .12s ease, box-shadow .12s ease;
+}
+.vertical-fader::-webkit-slider-thumb:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(0,0,0,.12) inset, 0 2px 4px rgba(0,0,0,.42), 0 0 0 2px rgba(198,164,93,.12);
 }
 .vertical-fader::-moz-range-thumb {
-  width: 30px;
-  height: 12px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #e7e9eb, #9ca0a4);
-  border: 1px solid #85898d;
-  box-shadow: 0 2px 4px #0008;
+  width: 34px;
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f5 22%, #d8dadd 48%, #aeb3b8 76%, #8c9298 100%);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: 0 1px 0 rgba(255,255,255,.65) inset, 0 -1px 0 rgba(0,0,0,.14) inset, 0 2px 3px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.22);
 }
 .vertical-fader::-moz-range-track { background: transparent; width: 4px; }
