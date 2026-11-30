@@ -33,9 +33,9 @@ export class MR18Adapter implements DeviceAdapter {
   decodeMessage(message: OscMessage): ControlValue | null {
     const match = message.address.match(/^\/ch\/(\d{2})\/mix\/(fader|on|pan)$/);
     if (!match || message.args.length===0) return null;
-    const control = match[2] === "on" ? "mute" : match[2] as "fader" | "pan";
+    const control = match[2] === undefined ? "solo" : match[2] === "on" ? "mute" : match[2] as "fader" | "pan";
     const raw = message.args[0];
-    const value = control === "mute" ? raw === 0 || raw === false : raw;
+    const value = control === "mute" ? raw === 0 || raw === false : control === "solo" ? raw === 1 || raw === true : raw;
     return { channel: `input:${Number(match[1])}`, control, value };
   }
 }
