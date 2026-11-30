@@ -161,24 +161,34 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         await send("/-stat/usb/count");
         setCommandStatus("Solicitud de carpeta enviada · esperando respuesta OSC");
       } else {
-        // Don't mark the row selected until the XR12 reports the requested file.
+        // The packet capture proves X AIR Edit selects tracks by writing the file path
+        // to /-stat/tape/file (not by /-action/recselect with an index).
         pendingSelectionRef.current = { index: entry.index, name: entry.name };
         setSelectingIndex(entry.index);
-        setCommandStatus(`Deteniendo pista actual antes de seleccionar · ${entry.name}`);
-        // XR12 recorder track selection is most reliable while stopped.
-        // Stop first, allow the console to settle, then select/execute the USB entry.
+        const normalizedPath = path.replace(/^\\/+|\\/+$/g, "");
+        const requestedFile = `/${normalizedPath ? `${normalizedPath}/` : ""}${entry.name}`;
+        setCommandStatus(`Deteniendo reproducción antes de seleccionar · ${entry.name}`);
         await send("/-stat/tape/state", [0]);
-        await new Promise(resolve => window.setTimeout(resolve, 350));
-        setCommandStatus(`Seleccionando pista USB · ${entry.name}`);
-        await send("/-action/recselect", [entry.index]);
-        // recselect selects and executes the requested record; do not send a duplicate Play.
-        for (let attempt = 0; attempt < 5; attempt++) {
-          await new Promise(resolve => window.setTimeout(resolve, 250));
+        await new Promise(resolve => window.setTimeout(resolve, 300));
+        setCommandStatus(`Solicitando archivo USB · ${entry.name}`);
+        await send("/-stat/tape/file", [requestedFile]);
+        // Wait until the XR12 reports the requested filename before issuing Play.
+        let confirmed = false;
+        for (let attempt = 0; attempt < 6; attempt++) {
+          await new Promise(resolve => window.setTimeout(resolve, 300));
           await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime")]);
-          if (!pendingSelectionRef.current) break;
+          if (!pendingSelectionRef.current) {
+            confirmed = true;
+            break;
+          }
         }
-        if (pendingSelectionRef.current?.index === entry.index) {
-          setCommandStatus(`Comando enviado, pero la XR12 aún no confirma la pista: ${entry.name}. Revisa OSC.`);
+        if (confirmed) {
+          setCommandStatus(`Pista confirmada · iniciando reproducción · ${entry.name}`);
+          await send("/-stat/tape/state", [2]);
+          await new Promise(resolve => window.setTimeout(resolve, 250));
+          await Promise.all([send("/-stat/tape/state"), send("/-stat/tape/file"), send("/-stat/tape/etime")]);
+        } else {
+          setCommandStatus(`La XR12 no confirmó la selección: ${entry.name}. No se inició Play.`);
           pendingSelectionRef.current = null;
         }
         setSelectingIndex(null);
