@@ -63,7 +63,9 @@ export default function DelgadoRecords() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [source, setSource] = useState<string>(() => { try { return window.localStorage.getItem("audeando.records.source") || "pc"; } catch { return "pc"; } });
   const [tracks, setTracks] = useState<Track[]>([]);
-  const [conversionProgress, setConversionProgress] = useState<{ total: number; done: number } | null>(null);\n  const [usbDirectory, setUsbDirectory] = useState<UsbDirectoryHandle | null>(null);\n  const [usbWriteProgress, setUsbWriteProgress] = useState<{ total: number; done: number; name: string } | null>(null);
+  const [conversionProgress, setConversionProgress] = useState<{ total: number; done: number } | null>(null);
+  const [usbDirectory, setUsbDirectory] = useState<UsbDirectoryHandle | null>(null);
+  const [usbWriteProgress, setUsbWriteProgress] = useState<{ total: number; done: number; name: string } | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => source === "usb" && getUsbPlaybackSnapshot().state === 2);
   const [volume, setVolume] = useState(() => { try { return Number(window.localStorage.getItem("audeando.records.volume") ?? 72); } catch { return 72; } });
