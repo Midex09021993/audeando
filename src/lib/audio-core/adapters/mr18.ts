@@ -37,4 +37,5 @@ export class MR18Adapter implements DeviceAdapter {
     const raw = message.args[0];
     const value = control === "mute" ? raw === 0 || raw === false : control === "solo" ? raw === 1 || raw === true : raw;
     return { channel: `input:${Number(match[1])}`, control, value };
-  }}
+  }
+}
