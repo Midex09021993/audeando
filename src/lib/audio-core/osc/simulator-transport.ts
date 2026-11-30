@@ -14,7 +14,8 @@ export class MR18SimulatorTransport implements DatagramTransport {
       const ch = String(channel).padStart(2, "0");
       this.values.set(`/ch/${ch}/mix/fader`, channel === 1 ? 0.72 : 0.6);
       this.values.set(`/ch/${ch}/mix/on`, 1);
-      this.values.set(`/ch/${ch}/mix/pan`, 0.5);\n      this.values.set(`/ch/${ch}/solo`, 0);
+      this.values.set(`/ch/${ch}/mix/pan`, 0.5);
+      this.values.set(`/ch/${ch}/solo`, 0);
     }
   }
 
