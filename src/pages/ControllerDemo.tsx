@@ -99,7 +99,7 @@ const ControllerDemo = () => {
                     <div className="absolute inset-y-3 left-1/2 -translate-x-1/2 w-[4px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
                     <div className="absolute inset-y-3 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
                     <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full" />
-                    <div className="absolute left-1/2 -translate-x-1/2 w-8 h-3 rounded-[3px] border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] shadow-md pointer-events-none" style={{bottom:`calc(12px + ${channel.level}% * 0.01 * (100% - 24px))`}}/>
+                    <div className="absolute left-1/2 -translate-x-1/2 w-8 h-3 rounded-[3px] border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] shadow-md pointer-events-none" style={{bottom:`${channel.level}%`}}/>
                   </div>
                   <div className="pb-1.5 text-center font-mono text-[10px] text-white/55">{db(channel.level)} dB</div>
                   <div className="px-2 pb-2">
@@ -116,7 +116,7 @@ const ControllerDemo = () => {
                 <div className="h-[54px] flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="flex justify-center py-1.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
                 <div className="py-2 flex justify-center"><div className="flex gap-[3px] h-5 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[4px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
-                <div className="flex-1 min-h-[150px] flex justify-center relative"><div className="absolute inset-y-3 w-[4px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-8 h-full relative z-10"/><div className="absolute w-9 h-3 rounded border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] pointer-events-none" style={{bottom:`calc(12px + ${master}% * 0.01 * (100% - 24px))`}}/></div>
+                <div className="flex-1 min-h-[150px] flex justify-center relative"><div className="absolute inset-y-3 w-[4px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-8 h-full relative z-10"/><div className="absolute w-9 h-3 rounded border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] pointer-events-none" style={{bottom:`${master}%`}}/></div>
                 <div className="text-center text-[10px] text-[#d2a64f] font-mono pb-2">{db(master)} dB</div><div className="px-2 pb-2"><div className="text-center text-[8px] text-white/25">STEREO</div></div><div className="border-t border-white/[0.07] py-2 text-center text-[9px] text-[#d2a64f]">LR</div>
               </div>
             </div>
