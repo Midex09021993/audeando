@@ -42,6 +42,16 @@ export class AudioDeviceSession {
     return () => this.oscListeners.delete(listener);
   }
 
+  onDiagnostic(listener: OscDiagnosticListener): () => void {
+    this.diagnosticListeners.add(listener);
+    return () => this.diagnosticListeners.delete(listener);
+  }
+
+  private publishDiagnostic(direction: "tx" | "rx", message: OscMessage, note?: string): void {
+    const entry: OscDiagnosticEntry = { id: ++this.diagnosticId, direction, timestamp: Date.now(), address: message.address, args: message.args, note };
+    for (const listener of this.diagnosticListeners) listener(entry);
+  }
+
   async sendOsc(message: OscMessage): Promise<void> {
     if (!this.transport.isOpen || this.snapshot.state !== "connected") throw new Error("Mixer is not connected.");
     await this.transport.send(encodeOscMessage(message));
