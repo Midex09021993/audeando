@@ -113,7 +113,8 @@ export default function DelgadoRecords() {
       if (usbSnapshot.selectedIndex === null) { setNotice("Selecciona una pista USB desde Biblioteca antes de reproducir."); return; }
       try {
         await xr12Session.sendOsc({ address: "/-action/recselect", args: [usbSnapshot.selectedIndex] });
-        publishUsbPlayback({ selectedIndex: usbSnapshot.selectedIndex });
+        await xr12Session.sendOsc({ address: "/-stat/tape/state", args: [2] });
+        publishUsbPlayback({ selectedIndex: usbSnapshot.selectedIndex, state: 2 });
         setNotice(`XR12 conectada · Orden de reproducción enviada para pista ${usbSnapshot.selectedIndex}.`);
         window.setTimeout(() => {
           void Promise.all([
