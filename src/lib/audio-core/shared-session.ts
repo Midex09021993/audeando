@@ -21,7 +21,7 @@ export function getSharedMixerSession(bridgeUrl = sharedBridgeUrl): AudioDeviceS
   sharedBridgeUrl = bridgeUrl || DEFAULT_BRIDGE;
   const native = getNativeUdpBridge();
   const transport = native ? new NativeBridgeDatagramTransport(native) : new WindowsBridgeDatagramTransport(sharedBridgeUrl);
-  sharedSession = new AudioDeviceSession(new XR12Adapter(), transport;
+  sharedSession = new AudioDeviceSession(new XR12Adapter(), transport);
   return sharedSession;
 }
 
