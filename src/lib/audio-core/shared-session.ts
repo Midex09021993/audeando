@@ -7,10 +7,10 @@ import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 
 const DEFAULT_BRIDGE = "ws://127.0.0.1:8765";
 
-export type UsbPlaybackSnapshot = { state: number | null; file: string; elapsed: number; updatedAt: number };
+export type UsbPlaybackSnapshot = { state: number | null; file: string; elapsed: number; selectedIndex: number | null; updatedAt: number };
 const USB_PLAYBACK_KEY = "audeando.xr12.usbPlayback";
 const usbPlaybackListeners = new Set<(snapshot: UsbPlaybackSnapshot) => void>();
-const initialUsbPlayback: UsbPlaybackSnapshot = { state: null, file: "", elapsed: 0, updatedAt: 0 };
+const initialUsbPlayback: UsbPlaybackSnapshot = { state: null, file: "", elapsed: 0, selectedIndex: null, updatedAt: 0 };
 
 function readUsbPlayback(): UsbPlaybackSnapshot {
   if (typeof window === "undefined") return initialUsbPlayback;
