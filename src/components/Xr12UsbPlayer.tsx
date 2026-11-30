@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Usb, RefreshCw, Folder, Music2, Play, SkipBack, SkipForward, ChevronLeft, AlertCircle, Radio, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -24,14 +24,14 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
-  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
+  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");\n  const listingKeyRef = useRef("");\n  const currentPathRef = useRef("");\n  const forceListingRef = useRef(false);
   const connected = connection.state === "connected";
 
   const send = useCallback(async (address: string, args: (string | number)[] = []) => {
     await session.sendOsc({ address, args });
   }, [session]);
 
-  const refresh = useCallback(() => {
+  const refresh = useCallback((forceListing = false) => {
     if (!session.connection.state || session.connection.state !== "connected") return;
     setError("");
     void Promise.all([
@@ -61,7 +61,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const handleOsc = useCallback((message: OscMessage) => {
     const value = message.args[0];
     if (message.address === "/-stat/usbmounted") setMounted(Number(value) === 1);
-    else if (message.address === "/-stat/usb/path") setPath(String(value ?? ""));
+    else if (message.address === "/-stat/usb/path") {\n      const nextPath = String(value ?? "");\n      if (nextPath !== currentPathRef.current) {\n        currentPathRef.current = nextPath;\n        listingKeyRef.current = "";\n      }\n      setPath(nextPath);\n    }
     else if (message.address === "/-stat/usb/count") {
       const total = Number(value);
       setCount(total);
@@ -106,7 +106,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   useEffect(() => {
     if (!connected) return;
     refresh();
-    const interval = window.setInterval(refresh, 4500);
+    const interval = window.setInterval(refresh, 8000);
     return () => window.clearInterval(interval);
   }, [connected, refresh]);
 
@@ -137,7 +137,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const parent = async () => {
     const trimmed = path.replace(/\/$/, "");
     const parentPath = trimmed.includes("/") ? trimmed.slice(0, trimmed.lastIndexOf("/")) : "";
-    try { await send("/-stat/usb/path", [parentPath]); await send("/-stat/usb/count"); }
+    try { listingKeyRef.current = ""; await send("/-stat/usb/path", [parentPath]); await send("/-stat/usb/count"); }
     catch (e) { setError(e instanceof Error ? e.message : "No se pudo navegar."); }
   };
   const updateUsbControl = async (control: "fader" | "mute" | "pan", value: number | boolean) => {
@@ -159,7 +159,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   return <section className="rounded-[22px] border border-[#d2d2d7] bg-white p-4 space-y-4">
     <div className="flex items-center gap-2"><Usb size={18} className="text-[#9b7837]"/><div className="font-medium">XR12 · USB Library</div><span className={`ml-auto text-xs ${connected?"text-emerald-600":"text-[#86868b]"}`}>{connected?"AUDEANDO LINK activo":"Sin enlace"}</span></div>
     {!connected && <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3 space-y-2"><p className="text-sm font-medium">Conecta desde Control Digital</p><p className="text-xs text-[#6e6e73]">Delgado Records utiliza la conexión central de AUDEANDO. No necesitas configurar IP ni abrir otro Bridge aquí.</p><button onClick={()=>navigate("/browse")} className="w-full rounded-lg bg-[#b99a55] text-white px-4 py-2.5 text-sm"><Radio size={14} className="inline mr-2"/>Ir a Control Digital <ExternalLink size={13} className="inline ml-1"/></button></div>}
-    {connected && <div className="flex flex-wrap gap-2"><button onClick={refresh} className="rounded-lg border px-3 py-2 text-xs"><RefreshCw size={14} className="inline mr-1"/>Actualizar biblioteca</button><span className="rounded-lg bg-[#f5f5f7] px-3 py-2 text-xs text-[#6e6e73]">Consola · {connection.host || "Conectada"}</span></div>}
+    {connected && <div className="flex flex-wrap gap-2"><button onClick={()=>refresh(true)} className="rounded-lg border px-3 py-2 text-xs"><RefreshCw size={14} className="inline mr-1"/>Actualizar biblioteca</button><span className="rounded-lg bg-[#f5f5f7] px-3 py-2 text-xs text-[#6e6e73]">Consola · {connection.host || "Conectada"}</span></div>}
     {error && <p className="text-xs text-red-600 flex gap-1"><AlertCircle size={14}/>{error}</p>}
     <p className="text-[11px] text-[#6e6e73]" role="status">{commandStatus}</p>
     {connected && <div className="rounded-xl bg-[#f5f5f7] p-3 text-sm"><div className="flex justify-between"><span>Memoria USB</span><strong>{mounted===null?"Consultando…":mounted?"Detectada":"No detectada"}</strong></div><div className="text-xs text-[#6e6e73] mt-1">Ruta: {path || "/"} · {count ?? "—"} elementos</div></div>}
