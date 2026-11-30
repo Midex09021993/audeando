@@ -3,6 +3,7 @@ import { ArrowLeft, AudioLines, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pau
 import { useNavigate } from "react-router-dom";
 import Xr12UsbPlayer from "@/components/Xr12UsbPlayer";
 import { getSharedMixerSession } from "@/lib/audio-core/shared-session";
+import type { ConnectionSnapshot } from "@/lib/audio-core/types";
 
 type Track = { id: string; name: string; file: File; url: string };
 
@@ -16,6 +17,8 @@ const sourceCards = [
 export default function DelgadoRecords() {
   const navigate = useNavigate();
   const xr12Session = getSharedMixerSession();
+  const [xr12Connection, setXr12Connection] = useState<ConnectionSnapshot>(() => xr12Session.connection);
+  useEffect(() => xr12Session.onConnection(setXr12Connection), [xr12Session]);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [source, setSource] = useState<string>("pc");
   const [tracks, setTracks] = useState<Track[]>([]);
@@ -32,12 +35,17 @@ export default function DelgadoRecords() {
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume / 100; }, [volume]);
   useEffect(() => { setPlaying(false); setElapsed(0); }, [source, index, activeStream]);
   const play = async () => {
-    if (source === "usb") { setNotice("USB XR12: control real disponible cuando conectemos la consola."); return; }
+    if (source === "usb") {
+      if (xr12Connection.state !== "connected") { setNotice("XR12 desconectada · Conecta desde Control Digital."); return; }
+      try { await xr12Session.sendOsc({ address: "/-stat/tape/state", args: [2] }); setPlaying(true); setNotice("XR12 conectada · Solicitud de reproducción USB enviada."); }
+      catch { setNotice("XR12 conectada, pero no se pudo enviar el comando USB."); }
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) return;
     try { await audio.play(); setPlaying(true); setNotice("Reproduciendo"); } catch { setNotice("No se pudo reproducir esta fuente. Comprueba el formato o la URL."); }
   };
-  const pause = () => { audioRef.current?.pause(); setPlaying(false); };
+  const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); };
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const added = Array.from(files).filter(file => file.type.startsWith("audio/")).map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) }));
@@ -73,7 +81,7 @@ export default function DelgadoRecords() {
         <div className="flex gap-2"><button onClick={() => document.getElementById("music-files")?.click()} className="rounded-full border border-[#b99a55]/40 bg-[#b99a55]/10 text-[#9b7837] px-4 py-3 text-sm hover:bg-[#b99a55]/15"><Plus size={16} className="inline mr-2"/>Añadir música</button><input id="music-files" type="file" accept="audio/*" multiple className="hidden" onChange={e=>addFiles(e.target.files)}/></div>
       </div>
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
-        {sourceCards.map(card => { const Icon=card.icon; const selected=source===card.id; return <button key={card.id} onClick={()=>{setSource(card.id);setNotice(card.id==="usb"?"XR12 desconectada · Modo preparación":"Fuente seleccionada: "+card.label);}} className={`rounded-[22px] p-4 md:p-5 text-left border transition-all ${selected?"border-[#b99a55]/60 bg-[#b99a55]/[0.09] shadow-[0_4px_24px_rgba(0,0,0,0.04)]":"border-[#d2d2d7] bg-white hover:bg-[#f0f0f2]"}`}>
+        {sourceCards.map(card => { const Icon=card.icon; const selected=source===card.id; return <button key={card.id} onClick={()=>{setSource(card.id);setNotice(card.id==="usb"?(xr12Connection.state==="connected"?"XR12 conectada · Comprueba la memoria USB desde Biblioteca.":"XR12 desconectada · Conecta desde Control Digital."):"Fuente seleccionada: "+card.label);}} className={`rounded-[22px] p-4 md:p-5 text-left border transition-all ${selected?"border-[#b99a55]/60 bg-[#b99a55]/[0.09] shadow-[0_4px_24px_rgba(0,0,0,0.04)]":"border-[#d2d2d7] bg-white hover:bg-[#f0f0f2]"}`}>
           <div className="flex justify-between items-start"><Icon className={selected?"text-[#a9823e]":"text-[#6e6e73]"} size={21}/></div><div className="font-medium tracking-widest text-sm mt-4">{card.label}</div><div className="text-xs text-[#86868b] mt-1">{card.detail}</div>
         </button>})}
       </section>
@@ -92,7 +100,7 @@ export default function DelgadoRecords() {
           </div>
           <div className="flex items-center gap-3 mt-2"><span className="text-xs text-[#86868b] tabular-nums">{format(elapsed)}</span><div className="h-1 flex-1 bg-[#e5e5ea] rounded-full overflow-hidden"><div className="h-full bg-[#b99a55] transition-all" style={{width: "0%"}}/></div><span className="text-xs text-[#86868b]">--:--</span></div>
           <audio ref={audioRef} src={mediaUrl} onTimeUpdate={e=>setElapsed(e.currentTarget.currentTime)} onEnded={()=>{if(source==="pc")next();else setPlaying(false);}} onPause={()=>setPlaying(false)} onPlay={()=>setPlaying(true)} />
-        <p className="text-xs text-[#86868b] mt-4">{notice}</p>
+        <p className="text-xs text-[#86868b] mt-4">{source==="usb" ? (xr12Connection.state==="connected" ? "XR12 conectada · "+notice.replace(/^XR12 (desconectada|conectada) · /,"") : "XR12 desconectada · Conecta desde Control Digital.") : notice}</p>
       </section>
       <section className="rounded-[28px] border border-[#d2d2d7] bg-white/85 backdrop-blur-xl p-5 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-between mb-5"><div><p className="text-[10px] tracking-[0.2em] text-[#86868b]">SOURCE SETUP</p><h3 className="text-lg font-light mt-1">Biblioteca & streaming</h3></div><ListMusic className="text-[#9b7837]" size={19}/></div>
