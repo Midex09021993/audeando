@@ -24,6 +24,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
+  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
   const connected = connection.state === "connected";
 
   const send = useCallback(async (address: string, args: (string | number)[] = []) => {
@@ -116,12 +117,16 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         const nextPath = path ? `${path.replace(/\/$/, "")}/${entry.name}` : entry.name;
         await send("/-stat/usb/path", [nextPath]);
         await send("/-stat/usb/count");
+        setCommandStatus("Solicitud de carpeta enviada · esperando respuesta OSC");
       } else {
         await send("/-action/recselect", [entry.index]);
+        setCommandStatus("Selección enviada · enviando PLAY…");
         await send("/-stat/tape/state", [2]);
         setSelected(entry.index);
+        publishUsbPlayback({ state: 2, file: entry.name });
+        setCommandStatus("Comandos enviados · esperando confirmación de la XR12");
       }
-    } catch (e) { setError(e instanceof Error ? e.message : "No se pudo enviar el comando."); }
+    } catch (e) { const message = e instanceof Error ? e.message : "No se pudo enviar el comando."; setError(message); setCommandStatus(`Error al enviar comando: ${message}`); }
   };
 
   const parent = async () => {
@@ -135,8 +140,8 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     catch (e) { setError(e instanceof Error ? e.message : "Control USB no disponible"); }
   };
   const control = async (state: number) => {
-    try { await send("/-stat/tape/state", [state]); }
-    catch (e) { setError(e instanceof Error ? e.message : "Control no disponible"); }
+    try { await send("/-stat/tape/state", [state]); publishUsbPlayback({ state }); setCommandStatus(`Comando ${statusLabels[state] ?? state} enviado · esperando respuesta OSC`); }
+    catch (e) { const message = e instanceof Error ? e.message : "Control no disponible"; setError(message); setCommandStatus(`Error: ${message}`); }
   };
   const skip = async (direction: -1 | 1) => {
     try { await send("/-action/playtrack", [direction]); }
@@ -149,6 +154,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     {!connected && <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3 space-y-2"><p className="text-sm font-medium">Conecta desde Control Digital</p><p className="text-xs text-[#6e6e73]">Delgado Records utiliza la conexión central de AUDEANDO. No necesitas configurar IP ni abrir otro Bridge aquí.</p><button onClick={()=>navigate("/browse")} className="w-full rounded-lg bg-[#b99a55] text-white px-4 py-2.5 text-sm"><Radio size={14} className="inline mr-2"/>Ir a Control Digital <ExternalLink size={13} className="inline ml-1"/></button></div>}
     {connected && <div className="flex flex-wrap gap-2"><button onClick={refresh} className="rounded-lg border px-3 py-2 text-xs"><RefreshCw size={14} className="inline mr-1"/>Actualizar biblioteca</button><span className="rounded-lg bg-[#f5f5f7] px-3 py-2 text-xs text-[#6e6e73]">Consola · {connection.host || "Conectada"}</span></div>}
     {error && <p className="text-xs text-red-600 flex gap-1"><AlertCircle size={14}/>{error}</p>}
+    <p className="text-[11px] text-[#6e6e73]" role="status">{commandStatus}</p>
     {connected && <div className="rounded-xl bg-[#f5f5f7] p-3 text-sm"><div className="flex justify-between"><span>Memoria USB</span><strong>{mounted===null?"Consultando…":mounted?"Detectada":"No detectada"}</strong></div><div className="text-xs text-[#6e6e73] mt-1">Ruta: {path || "/"} · {count ?? "—"} elementos</div></div>}
     {connected && mounted && <div className="space-y-2">
       <div className="flex items-center gap-2"><button onClick={()=>void parent()} disabled={!path || path==="/"} className="rounded-lg border px-2 py-1.5 text-xs disabled:opacity-40"><ChevronLeft size={14} className="inline"/> Atrás</button><span className="text-xs text-[#6e6e73] flex-1 truncate">{path||"/"}</span></div>
