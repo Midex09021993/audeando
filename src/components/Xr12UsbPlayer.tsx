@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import type { OscMessage, ConnectionSnapshot } from "@/lib/audio-core/types";
 import type { AudioDeviceSession } from "@/lib/audio-core/session";
+import { publishUsbPlayback, getUsbPlaybackSnapshot } from "@/lib/audio-core/shared-session";
 
 type UsbEntry = { index: number; name: string; folder: boolean };
 const statusLabels = ["Detenido", "Pausa", "Reproduciendo", "Pausa grabación", "Grabando", "Avance", "Rebobinando"];
@@ -16,9 +17,9 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [path, setPath] = useState("");
   const [count, setCount] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const [tapeState, setTapeState] = useState<number | null>(null);
-  const [tapeFile, setTapeFile] = useState("");
-  const [elapsed, setElapsed] = useState(0);
+  const [tapeState, setTapeState] = useState<number | null>(() => getUsbPlaybackSnapshot().state);
+  const [tapeFile, setTapeFile] = useState(() => getUsbPlaybackSnapshot().file);
+  const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);
   const [usbLevel, setUsbLevel] = useState(72);
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
@@ -76,9 +77,19 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         const existing = prev.find(entry => entry.index === index);
         return [...prev.filter(entry => entry.index !== index), { index, name: existing?.name ?? "", folder: Number(value) === 1 }].sort((a,b)=>a.index-b.index);
       });
-    } else if (message.address === "/-stat/tape/state") setTapeState(Number(value));
-    else if (message.address === "/-stat/tape/file") setTapeFile(String(value ?? ""));
-    else if (message.address === "/-stat/tape/etime") setElapsed(Number(value));
+    } else if (message.address === "/-stat/tape/state") {
+      const nextState = Number(value);
+      setTapeState(nextState);
+      publishUsbPlayback({ state: nextState });
+    } else if (message.address === "/-stat/tape/file") {
+      const nextFile = String(value ?? "");
+      setTapeFile(nextFile);
+      publishUsbPlayback({ file: nextFile });
+    } else if (message.address === "/-stat/tape/etime") {
+      const nextElapsed = Number(value);
+      setElapsed(nextElapsed);
+      publishUsbPlayback({ elapsed: nextElapsed });
+    }
     else if (message.address === "/rtn/aux/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
     else if (message.address === "/rtn/aux/mix/on") setUsbMuted(Number(value) === 0);
     else if (message.address === "/rtn/aux/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
