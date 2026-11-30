@@ -31,13 +31,15 @@ struct AudeandoWebView: UIViewRepresentable {
           const pending = new Map();
           const request = (method, args = {}) => new Promise((resolve, reject) => {
             const id = nextId++;
-            pending.set(id, { resolve, reject });
+            const timeout = setTimeout(() => { pending.delete(id); reject(new Error("UDP native request timed out")); }, 6000);
+            pending.set(id, { resolve, reject, timeout });
             window.webkit.messageHandlers.audeandoUDP.postMessage({ id, method, ...args });
           });
           window.addEventListener('audeandoUDP:result', event => {
             const item = pending.get(event.detail.id);
             if (!item) return;
             pending.delete(event.detail.id);
+            clearTimeout(item.timeout);
             event.detail.ok ? item.resolve() : item.reject(new Error(event.detail.error || 'UDP error'));
           });
           window.addEventListener('audeandoUDP:message', event => {
