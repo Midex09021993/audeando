@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Discover playlists are viewable by everyone" ON public.discover_playlists;
+DROP POLICY IF EXISTS "Discover playlist tracks are viewable by everyone" ON public.discover_playlist_tracks;
