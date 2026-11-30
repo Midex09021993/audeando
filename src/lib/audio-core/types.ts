@@ -24,10 +24,12 @@ export interface DeviceAdapter {
 }
 export interface OscMessage { address: string; args: readonly OscArgument[]; }
 export type OscArgument = number | string | boolean;
+export type DatagramMessageListener = (data: Uint8Array) => void;
 export interface DatagramTransport {
   open(host: string, port: number): Promise<void>;
   send(data: Uint8Array): Promise<void>;
   close(): Promise<void>;
+  subscribe(listener: DatagramMessageListener): () => void;
   readonly isOpen: boolean;
 }
 export type StateListener = (state: MixerState) => void;
