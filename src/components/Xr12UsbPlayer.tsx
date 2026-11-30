@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, AlertCircle, Radio, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getSharedMixerSession } from "@/lib/audio-core/shared-session";
-import type { OscMessage } from "@/lib/audio-core/types";
+
+import type { OscMessage, ConnectionSnapshot } from "@/lib/audio-core/types";
+import type { AudioDeviceSession } from "@/lib/audio-core/session";
 
 type UsbEntry = { index: number; name: string; folder: boolean };
 const statusLabels = ["Detenido", "Pausa", "Reproduciendo", "Pausa grabación", "Grabando", "Avance", "Rebobinando"];
 
-export default function Xr12UsbPlayer() {
+export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession }) {
   const navigate = useNavigate();
-  const session = getSharedMixerSession();
-  const [connection, setConnection] = useState(session.connection);
+  const [connection, setConnection] = useState<ConnectionSnapshot>(() => session.connection);
   const [mounted, setMounted] = useState<boolean | null>(null);
   const [entries, setEntries] = useState<UsbEntry[]>([]);
   const [path, setPath] = useState("");
@@ -85,6 +85,7 @@ export default function Xr12UsbPlayer() {
   }, [loadEntries]);
 
   useEffect(() => {
+    setConnection(session.connection);
     const offConnection = session.onConnection(setConnection);
     const offOsc = session.onOsc(handleOsc);
     return () => { offConnection(); offOsc(); };
