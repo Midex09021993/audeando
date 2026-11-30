@@ -158,12 +158,12 @@ const ControllerDemo = () => {
                     <span className="w-5 h-[2px] rounded" style={{background:channel.color}}/>
                   </button>
                   <div className="h-6 shrink-0 flex justify-center gap-1 py-0.5 border-b border-white/[0.06]">
-                    <button onClick={() => update(channel.id,"muted",!channel.muted)} className={`w-7 h-5 rounded text-[8px] font-bold ${channel.muted ? "bg-red-500 text-white" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>MUTE</button>
-                    <button onClick={() => update(channel.id,"solo",!channel.solo)} className={`w-7 h-5 rounded text-[8px] font-bold ${channel.solo ? "bg-[#d2a64f] text-[#171717]" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>SOLO</button>
+                    <button onClick={() => update(channel.id,"muted",!channel.muted)} aria-pressed={channel.muted} className={`w-7 h-5 rounded text-[8px] font-bold transition-all ${channel.muted ? "bg-red-500 text-white shadow-[0_0_8px_#ef444466] ring-1 ring-red-300/40" : "bg-[#282b2e] text-white/45 hover:bg-[#34383c]"}`}>MUTE</button>
+                    <button onClick={() => update(channel.id,"solo",!channel.solo)} aria-pressed={channel.solo} className={`w-7 h-5 rounded text-[8px] font-bold transition-all ${channel.solo ? "bg-[#57b8ed] text-[#07131a] shadow-[0_0_8px_#38bdf866] ring-1 ring-sky-200/40" : "bg-[#282b2e] text-white/45 hover:bg-[#34383c]"}`}>SOLO</button>
                   </div>
                   <div className="h-4 shrink-0 px-1 flex justify-center">
                     <div className="flex gap-[2px] h-2 items-end">
-                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
+                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => { const peak = channel.muted ? 0 : Math.max(0, Math.min(12, Math.round((channel.level / 100) * 8 + ((channel.id * 5 + n * 3) % 5)))); const active = n < peak; const color = n >= 10 ? "#ef6259" : n >= 8 ? "#e0b64e" : "#48b99b"; return <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:active?color:"#29302f",opacity:active?1:0.55,boxShadow:active&&n>=10?"0 0 4px #ef6259":"none"}}/>; })}
                     </div>
                   </div>
                   <div className="flex-1 min-h-0 relative flex gap-1 px-1.5 py-1 overflow-hidden">
@@ -175,7 +175,7 @@ const ControllerDemo = () => {
                       {[0,1,2,3,4,5,6,7,8].map((tick,i)=><span key={tick} className="absolute left-1 right-1 h-px bg-white/[0.10]" style={{top:`${i*12.5}%`}}/>)}
                       <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full"/>
                     </div>
-                    <div className="w-[14px] shrink-0 flex flex-col-reverse gap-[2px] rounded-[3px] bg-[#070809] border border-white/[0.07] p-[2px] overflow-hidden shadow-inner" aria-label="Medidor de señal simulado">
+                    <div className="w-[14px] shrink-0 flex flex-col-reverse gap-[2px] rounded-[3px] bg-[#070809] border border-white/[0.07] p-[2px] overflow-hidden shadow-inner" aria-label="Medidor de señal de demostración; verde normal, amarillo alto, rojo pico" title="Medidor de demostración: verde normal · amarillo alto · rojo pico">
                       {Array.from({length:24},(_,n)=>{
                         const level=channel.muted?0:Math.max(1,Math.min(22,Math.floor((channel.id*3+channel.level*0.2)%23)));
                         const active=n<level; const color=n>=21?"#f05b50":n>=17?"#d9b44c":"#42b69a";
@@ -196,7 +196,7 @@ const ControllerDemo = () => {
               ))}
               <div className="w-[88px] sm:w-[96px] xl:w-auto xl:min-w-0 h-full min-h-0 flex flex-col border border-[#d2a64f]/30 rounded-xl bg-gradient-to-b from-[#28231a] to-[#171512] overflow-hidden shadow-[0_12px_30px_#0005]">
                 <div className="h-9 shrink-0 flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
-                <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
+                <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} aria-pressed={masterMute} className={`w-16 h-6 rounded text-[9px] font-bold transition-all ${masterMute?"bg-red-500 text-white shadow-[0_0_8px_#ef444466] ring-1 ring-red-300/40":"bg-[#282b2e] text-white/45 hover:bg-[#34383c]"}`}>MUTE</button></div>
                 <div className="h-4 shrink-0 py-0.5 flex justify-center"><div className="flex gap-[2px] h-2 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
                 <div className="flex-1 min-h-0 flex items-stretch justify-center gap-1 relative px-1">
                   <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">{["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="text-right leading-none">{mark}</span>)}</div>
