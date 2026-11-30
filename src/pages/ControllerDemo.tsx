@@ -40,12 +40,12 @@ const ControllerDemo = () => {
     setChannels(prev => prev.map(c => c.id === id ? { ...c, [key]: value } : c));
   const current = channels[selected] ?? channels[0];
 
-  const tabs = ["MIX", "AUX", "FX", "ESCENAS", "RUTEO"];
+  const tabs = ["CANALES", "AUXILIARES", "EFECTOS", "ESCENAS"];
   const detailTabs = ["PREAMP", "GATE", "EQ", "COMP", "SENDS"];
 
   return (
     <div className="min-h-[100dvh] bg-[#101214] text-[#e7e9eb] flex flex-col overflow-hidden">
-      <header className="h-14 shrink-0 border-b border-white/10 bg-[#181a1d] flex items-center justify-between px-3 md:px-5 gap-2">
+      <header className="h-12 shrink-0 border-b border-white/10 bg-[#181a1d] flex items-center justify-between px-3 md:px-5 gap-2">
         <div className="flex items-center gap-2 md:gap-4 min-w-0">
           <button onClick={() => navigate("/")} className="p-2 rounded-lg hover:bg-white/5 text-white/65" aria-label="Volver"><ArrowLeft size={17}/></button>
           <div className="flex items-center gap-2.5">
@@ -53,7 +53,7 @@ const ControllerDemo = () => {
             <div><div className="text-[12px] font-bold tracking-[0.18em]">AUDEANDO</div><div className="text-[9px] tracking-widest text-white/35">CONTROL DIGITAL</div></div>
           </div>
         </div>
-        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><span>SIMULACIÓN · SIN CONEXIÓN</span></div>
+        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><span>SIMULACIÓN · NO CONECTADO</span></div>
         <div className="flex items-center gap-1.5">
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
@@ -61,45 +61,45 @@ const ControllerDemo = () => {
         </div>
       </header>
 
-      <div className="h-12 shrink-0 border-b border-white/10 flex items-center justify-between px-3 md:px-5 bg-[#141619] gap-3">
-        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">18 entradas · 6 buses · Main LR</span></div>
+      <div className="h-10 shrink-0 border-b border-white/10 flex items-center justify-between px-3 md:px-5 bg-[#141619] gap-3">
+        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">18 canales · 6 buses · Main LR</span></div>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => <button key={t} onClick={() => setSection(t)} className={`px-3 py-2 text-[10px] font-semibold tracking-wider rounded-sm whitespace-nowrap ${section===t ? "text-[#e2bd71] border-b-2 border-[#d2a64f] bg-white/[0.03]" : "text-white/40 hover:text-white/70"}`}>{t}</button>)}
         </div>
       </div>
 
-      {section === "MIX" || section === "AUX" ? (
+      {section === "CANALES" || section === "AUXILIARES" ? (
         <>
-          <div className="px-3 md:px-5 py-2.5 flex items-center justify-between border-b border-white/5 bg-[#121416] gap-2">
+          <div className="px-3 md:px-5 py-1.5 flex items-center justify-between border-b border-white/5 bg-[#121416] gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {["1–8","9–16","Aux / USB","Todos"].map(l => <button key={l} onClick={() => setLayer(l)} className={`px-3 py-1.5 rounded text-[10px] font-medium whitespace-nowrap ${layer===l ? "bg-[#d2a64f]/15 text-[#d9b96f]" : "text-white/40 hover:bg-white/5"}`}><Layers3 size={12} className="inline mr-1.5"/>{l}</button>)}
             </div>
             <div className="flex items-center gap-2 text-[10px] text-white/35 shrink-0"><span className="hidden sm:inline">Vista</span><button className="p-1.5 hover:bg-white/5 rounded"><SlidersHorizontal size={14}/></button></div>
           </div>
 
-          <main className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden p-2 md:p-3">
-            <div className="flex h-full min-w-max gap-1.5">
+          <main className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden p-1 md:p-2">
+            <div className="flex h-full min-w-max gap-1">
               {visibleChannels.map(channel => (
-                <div key={channel.id} className={`w-[92px] sm:w-[104px] flex flex-col rounded-t-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
-                  <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-[54px] px-2 border-b border-white/[0.07] flex flex-col items-center justify-center gap-1 hover:bg-white/[0.025]">
+                <div key={channel.id} className={`w-[76px] sm:w-[82px] xl:w-[88px] flex flex-col rounded-t-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
+                  <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-[46px] px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-1 hover:bg-white/[0.025]">
                     <span className="text-[9px] tracking-wider text-white/35">{channel.short}</span>
                     <span className="text-[11px] font-semibold truncate max-w-full">{channel.name}</span>
                     <span className="w-5 h-[2px] rounded" style={{background:channel.color}}/>
                   </button>
                   <div className="flex justify-center gap-1 py-1.5 border-b border-white/[0.06]">
-                    <button onClick={() => update(channel.id,"muted",!channel.muted)} className={`w-9 h-6 rounded text-[9px] font-bold ${channel.muted ? "bg-red-500 text-white" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>MUTE</button>
-                    <button onClick={() => update(channel.id,"solo",!channel.solo)} className={`w-9 h-6 rounded text-[9px] font-bold ${channel.solo ? "bg-[#d2a64f] text-[#171717]" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>SOLO</button>
+                    <button onClick={() => update(channel.id,"muted",!channel.muted)} className={`w-7 h-5 rounded text-[8px] font-bold ${channel.muted ? "bg-red-500 text-white" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>MUTE</button>
+                    <button onClick={() => update(channel.id,"solo",!channel.solo)} className={`w-7 h-5 rounded text-[8px] font-bold ${channel.solo ? "bg-[#d2a64f] text-[#171717]" : "bg-[#282b2e] text-white/50 hover:bg-[#34383c]"}`}>SOLO</button>
                   </div>
-                  <div className="px-1.5 py-2 flex justify-center">
-                    <div className="flex gap-[3px] h-5 items-end">
-                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[4px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
+                  <div className="px-1 py-1 flex justify-center">
+                    <div className="flex gap-[3px] h-3 items-end">
+                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
                     </div>
                   </div>
-                  <div className="flex-1 min-h-[150px] flex justify-center gap-2 px-2 relative">
-                    <div className="absolute inset-y-3 left-1/2 -translate-x-1/2 w-[4px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
-                    <div className="absolute inset-y-3 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
-                    <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full" />
-                    <div className="absolute left-1/2 -translate-x-1/2 w-8 h-3 rounded-[3px] border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] shadow-md pointer-events-none" style={{bottom:`${channel.level}%`}}/>
+                  <div className="flex-1 min-h-[180px] flex justify-center gap-2 px-1 relative">
+                    <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
+                    <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
+                    <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-7 h-full" />
+                    
                   </div>
                   <div className="pb-1.5 text-center font-mono text-[10px] text-white/55">{db(channel.level)} dB</div>
                   <div className="px-2 pb-2">
@@ -112,19 +112,19 @@ const ControllerDemo = () => {
                   </div>
                 </div>
               ))}
-              <div className="w-[108px] flex flex-col border border-[#d2a64f]/25 rounded-t-md bg-[#211e18] overflow-hidden">
-                <div className="h-[54px] flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
+              <div className="w-[82px] xl:w-[88px] flex flex-col border border-[#d2a64f]/25 rounded-t-md bg-[#211e18] overflow-hidden">
+                <div className="h-[46px] flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="flex justify-center py-1.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
-                <div className="py-2 flex justify-center"><div className="flex gap-[3px] h-5 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[4px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
-                <div className="flex-1 min-h-[150px] flex justify-center relative"><div className="absolute inset-y-3 w-[4px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-8 h-full relative z-10"/><div className="absolute w-9 h-3 rounded border border-[#85898d] bg-gradient-to-b from-[#e7e9eb] to-[#9ca0a4] pointer-events-none" style={{bottom:`${master}%`}}/></div>
+                <div className="py-2 flex justify-center"><div className="flex gap-[3px] h-3 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
+                <div className="flex-1 min-h-[180px] flex justify-center relative"><div className="absolute inset-y-3 w-[4px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-7 h-full relative z-10"/></div>
                 <div className="text-center text-[10px] text-[#d2a64f] font-mono pb-2">{db(master)} dB</div><div className="px-2 pb-2"><div className="text-center text-[8px] text-white/25">STEREO</div></div><div className="border-t border-white/[0.07] py-2 text-center text-[9px] text-[#d2a64f]">LR</div>
               </div>
             </div>
           </main>
-          <footer className="shrink-0 h-10 border-t border-white/10 bg-[#17191b] px-3 md:px-5 flex items-center justify-between text-[10px] text-white/35"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">Faders de demostración · Sin comunicación OSC</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
+          <footer className="shrink-0 h-8 border-t border-white/10 bg-[#17191b] px-3 md:px-5 flex items-center justify-between text-[10px] text-white/35"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">Faders de demostración · Sin comunicación OSC</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
         </>
       ) : (
-        <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("MIX")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
+        <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
       )}
 
       {showDetail && (
