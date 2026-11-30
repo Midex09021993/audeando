@@ -1,12 +1,61 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, AudioLines, Activity, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, AudioLines, Activity, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2, Download, CheckCircle2, AlertCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Xr12UsbPlayer from "@/components/Xr12UsbPlayer";
 import OscDiagnosticPanel from "@/components/OscDiagnosticPanel";
 import { getSharedMixerSession, getUsbPlaybackSnapshot, subscribeUsbPlayback, publishUsbPlayback } from "@/lib/audio-core/shared-session";
 import type { ConnectionSnapshot } from "@/lib/audio-core/types";
 
-type Track = { id: string; name: string; file: File; url: string };
+type Track = { id: string; name: string; file: File; url: string; xr12File?: File; xr12Url?: string; conversionError?: string };
+
+const XR12_SAMPLE_RATE = 48_000;
+
+async function convertToXr12Wav(file: File): Promise<File> {
+  const context = new AudioContext();
+  try {
+    const decoded = await context.decodeAudioData(await file.arrayBuffer());
+    const frames = Math.ceil(decoded.duration * XR12_SAMPLE_RATE);
+    const offline = new OfflineAudioContext(2, frames, XR12_SAMPLE_RATE);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    const left = rendered.getChannelData(0);
+    const right = rendered.getChannelData(1);
+    const dataBytes = rendered.length * 2 * 2;
+    const wav = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(wav);
+    const writeAscii = (offset: number, value: string) => {
+      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+    };
+    writeAscii(0, "RIFF");
+    view.setUint32(4, 36 + dataBytes, true);
+    writeAscii(8, "WAVE");
+    writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 2, true);
+    view.setUint32(24, XR12_SAMPLE_RATE, true);
+    view.setUint32(28, XR12_SAMPLE_RATE * 4, true);
+    view.setUint16(32, 4, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, "data");
+    view.setUint32(40, dataBytes, true);
+    let offset = 44;
+    for (let i = 0; i < rendered.length; i++) {
+      const l = Math.max(-1, Math.min(1, left[i]));
+      const r = Math.max(-1, Math.min(1, right[i]));
+      view.setInt16(offset, l < 0 ? l * 32768 : l * 32767, true);
+      view.setInt16(offset + 2, r < 0 ? r * 32768 : r * 32767, true);
+      offset += 4;
+    }
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || "audio";
+    return new File([wav], `${baseName}_XR12.wav`, { type: "audio/wav", lastModified: Date.now() });
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+}
 
 const sourceCards = [
   { id: "pc", label: "MI PC", detail: "Biblioteca local", icon: FolderOpen },
@@ -82,14 +131,30 @@ export default function DelgadoRecords() {
     try { await audio.play(); setPlaying(true); setNotice("Reproduciendo"); } catch { setNotice("No se pudo reproducir esta fuente. Comprueba el formato o la URL."); }
   };
   const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); };
-  const addFiles = (files: FileList | null) => {
+  const addFiles = async (files: FileList | null) => {
     if (!files) return;
-    const added = Array.from(files).filter(file => file.type.startsWith("audio/")).map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) }));
-    setTracks(prev => [...prev, ...added]); setSource("pc"); setNotice(added.length ? added.length + " archivo(s) añadidos a la biblioteca local" : "No se detectaron archivos de audio compatibles");
+    const audioFiles = Array.from(files).filter(file => file.type.startsWith("audio/"));
+    if (!audioFiles.length) { setNotice("No se detectaron archivos de audio compatibles"); return; }
+    setNotice(`Preparando ${audioFiles.length} archivo(s) para XR12 · 48 kHz estéreo PCM 16-bit…`);
+    const added = await Promise.all(audioFiles.map(async file => {
+      const track: Track = { id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) };
+      try {
+        track.xr12File = await convertToXr12Wav(file);
+        track.xr12Url = URL.createObjectURL(track.xr12File);
+      } catch (error) {
+        track.conversionError = error instanceof Error ? error.message : "No se pudo convertir el audio";
+      }
+      return track;
+    }));
+    setTracks(prev => [...prev, ...added]);
+    setSource("pc");
+    const ready = added.filter(track => track.xr12File).length;
+    const failed = added.length - ready;
+    setNotice(`${added.length} pista(s) añadidas · ${ready} preparada(s) para XR12${failed ? ` · ${failed} conversión(es) fallida(s)` : ""}`);
     if (!tracks.length && added.length) setIndex(0);
   };
   const removeTrack = (id: string) => {
-    setTracks(prev => { const track = prev.find(item => item.id === id); if (track) URL.revokeObjectURL(track.url); return prev.filter(item => item.id !== id); });
+    setTracks(prev => { const track = prev.find(item => item.id === id); if (track) { URL.revokeObjectURL(track.url); if (track.xr12Url) URL.revokeObjectURL(track.xr12Url); } return prev.filter(item => item.id !== id); });
     setIndex(0); pause();
   };
   const loadStream = () => {
