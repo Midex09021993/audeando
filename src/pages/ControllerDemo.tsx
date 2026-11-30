@@ -14,9 +14,9 @@ type Channel = {
   color: string; level: number; pan: number; muted: boolean; solo: boolean;
 };
 const baseChannels: Channel[] = Array.from({ length: 18 }, (_, i) => ({
-  id: i + 1, name: i < 16 ? `Entrada ${i + 1}` : `Aux ${i + 1}`,
-  short: i < 16 ? `CH ${String(i + 1).padStart(2, "0")}` : `AUX ${i + 1}`,
-  type: i < 16 ? "input" : "aux", color: i < 16 ? "#4d9e91" : "#b28a53",
+  id: i + 1, name: i < 12 ? `Entrada ${i + 1}` : i === 16 ? "USB Stereo 17/18" : `Aux ${i + 1}`,
+  short: i < 12 ? `CH ${String(i + 1).padStart(2, "0")}` : i === 16 ? "USB L/R" : `AUX ${i + 1}`,
+  type: i < 12 ? "input" : "aux", color: i < 16 ? "#4d9e91" : "#b28a53",
   level: i === 0 ? 76 : i === 1 ? 69 : 72, pan: 0, muted: false, solo: false,
 }));
 
@@ -67,7 +67,7 @@ const ControllerDemo = () => {
   useEffect(() => {
     if (connection.state !== "connected") return;
     setChannels(prev => prev.map(channel => {
-      const key = `input:${channel.id}`;
+      const key = channel.id === 17 ? "usb:17" : `input:${channel.id}`;
       const fader = mixerState.values[`${key}:fader`];
       const mute = mixerState.values[`${key}:mute`];
       const pan = mixerState.values[`${key}:pan`];
@@ -131,7 +131,7 @@ const ControllerDemo = () => {
       </header>
 
       <div className="h-8 shrink-0 border-b border-white/10 flex items-center justify-between px-2 md:px-4 bg-[#141619] gap-2">
-        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS XR12 / MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">Entradas · Buses · Main LR</span></div>
+        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">BEHRINGER XR12 · USB STEREO 17/18</span><span className="text-[10px] text-white/35 hidden sm:inline">Entradas · Buses · Main LR</span></div>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => <button key={t} onClick={() => setSection(t)} className={`px-3 py-2 text-[10px] font-semibold tracking-wider rounded-sm whitespace-nowrap ${section===t ? "text-[#e2bd71] border-b-2 border-[#d2a64f] bg-white/[0.03]" : "text-white/40 hover:text-white/70"}`}>{t}</button>)}
         </div>
@@ -205,7 +205,7 @@ const ControllerDemo = () => {
               </div>
             </div>
           </main>
-          <footer className="shrink-0 h-6 border-t border-white/10 bg-[#17191b] px-2 md:px-4 flex items-center justify-between text-[9px] text-white/35"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">{connected ? (connectionMode === "real" ? "OSC · MR18 real · Control bidireccional" : "OSC · Simulador conectado · Estados sincronizados") : "Faders de demostración · Sin conexión"}</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
+          <footer className="shrink-0 h-6 border-t border-white/10 bg-[#17191b] px-2 md:px-4 flex items-center justify-between text-[9px] text-white/35"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">{connected ? (connectionMode === "real" ? "OSC · XR12 real · Control bidireccional" : "OSC · Simulador conectado · Estados sincronizados") : "Faders de demostración · Sin conexión"}</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
         </>
       ) : (
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
