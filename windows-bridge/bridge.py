@@ -17,6 +17,11 @@ WS_PORT = int(os.environ.get("AUDEANDO_WS_PORT", "8765"))
 
 class StaticHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs): super().__init__(*args, directory=str(DIST), **kwargs)
+    def do_GET(self):
+        requested = self.translate_path(self.path.split("?", 1)[0])
+        if not Path(requested).exists() and not Path(requested).is_dir():
+            self.path = "/index.html"
+        super().do_GET()
     def log_message(self, fmt, *args): print("[HTTP]", fmt % args)
 
 class OscRelay(asyncio.DatagramProtocol):

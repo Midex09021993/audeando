@@ -4,6 +4,11 @@ cd /d "%~dp0.."
 echo ==========================================
 echo        AUDEANDO WINDOWS LINK
 echo ==========================================
+if not exist node_modules (
+  echo Installing AUDEANDO dependencies...
+  call npm install
+  if errorlevel 1 goto failed
+)
 echo Building AUDEANDO...
 call npm run build
 if errorlevel 1 goto failed
