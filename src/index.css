@@ -370,24 +370,35 @@
 .vertical-fader::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  width: 34px;
-  height: 13px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f4f5 22%, #d8dadd 48%, #aeb3b8 76%, #8c9298 100%);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: 0 1px 0 rgba(255,255,255,.65) inset, 0 -1px 0 rgba(0,0,0,.14) inset, 0 2px 3px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.22);
+  width: 42px;
+  height: 16px;
+  border-radius: 3.5px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.2) 14%, transparent 25%),
+    linear-gradient(90deg, #7d858b 0%, #c6cbd0 8%, #edf0f2 22%, #d5d9dc 50%, #b5bbc0 78%, #737b81 100%);
+  border: 1px solid #8f969c;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.75) inset,
+    0 -1px 0 rgba(0,0,0,.24) inset,
+    0 2px 3px rgba(0,0,0,.55),
+    0 5px 10px rgba(0,0,0,.24);
+  position: relative;
   transition: filter .12s ease, box-shadow .12s ease;
 }
 .vertical-fader::-webkit-slider-thumb:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 0 rgba(0,0,0,.12) inset, 0 2px 4px rgba(0,0,0,.42), 0 0 0 2px rgba(198,164,93,.12);
+  filter: brightness(1.08);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.8) inset,
+    0 -1px 0 rgba(0,0,0,.2) inset,
+    0 2px 4px rgba(0,0,0,.5),
+    0 0 0 2px rgba(198,164,93,.16);
 }
 .vertical-fader::-moz-range-thumb {
-  width: 34px;
-  height: 13px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3f4f5 22%, #d8dadd 48%, #aeb3b8 76%, #8c9298 100%);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: 0 1px 0 rgba(255,255,255,.65) inset, 0 -1px 0 rgba(0,0,0,.14) inset, 0 2px 3px rgba(0,0,0,.45), 0 5px 12px rgba(0,0,0,.22);
+  width: 42px;
+  height: 16px;
+  border-radius: 3.5px;
+  background: linear-gradient(180deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.2) 14%, transparent 25%), linear-gradient(90deg, #7d858b 0%, #c6cbd0 8%, #edf0f2 22%, #d5d9dc 50%, #b5bbc0 78%, #737b81 100%);
+  border: 1px solid #8f969c;
+  box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 -1px 0 rgba(0,0,0,.24) inset, 0 2px 3px rgba(0,0,0,.55), 0 5px 10px rgba(0,0,0,.24);
 }
 .vertical-fader::-moz-range-track { background: transparent; width: 4px; }
