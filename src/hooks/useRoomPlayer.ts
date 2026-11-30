@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Track, TrackCredits } from "@/types/room";
+import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { RepeatMode } from "@/contexts/GlobalPlayerContext";
@@ -398,7 +399,6 @@ export const useRoomPlayer = (roomId: string): UseRoomPlayerReturn => {
 
       const { data: inserted, error } = await supabase
         .from("room_tracks")
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .insert({
           room_id: roomId,
           title: track.title,
@@ -416,7 +416,7 @@ export const useRoomPlayer = (roomId: string): UseRoomPlayerReturn => {
           credits: (track.credits || null) as unknown,
           position: nextPosition,
           is_current: isFirst,
-        } as any)
+        } as Database["public"]["Tables"]["room_tracks"]["Insert"])
         .select("*")
         .single();
 
