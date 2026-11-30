@@ -58,7 +58,7 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-white/10">
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Estado</div><div className={connection.state==="connected"?"text-emerald-300":connection.state==="connecting"||connection.state==="reconnecting"?"text-amber-300":"text-red-300"}><Wifi size={13} className="inline mr-1.5"/>{stateLabel[connection.state]}</div></div>
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Destino</div><div className="text-xs font-mono text-white/80 truncate" title={formatEndpoint(connection, savedHost)}>{formatEndpoint(connection, savedHost)}</div></div>
-        <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Latencia de respuesta</div><div className="text-sm text-[#d2a64f]">{latency === null ? "—" : `${latency} ms`}</div></div>
+        <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Latencia de respuesta</div><div className="text-sm text-[#d2a64f]">{latency === null && connection.latencyMs === undefined ? "—" : `${latency ?? connection.latencyMs} ms`}</div></div>
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Mensajes registrados</div><div className="text-sm text-white/80">{entries.length} <span className="text-white/35">(máx. 150)</span></div></div>
       </div>
       {(connection.lastError || probeError) && <div className="mx-3 mt-3 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-xs text-red-200">{probeError || connection.lastError}</div>}
