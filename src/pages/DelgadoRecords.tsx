@@ -68,6 +68,7 @@ export default function DelgadoRecords() {
   const [usbWriteProgress, setUsbWriteProgress] = useState<{ total: number; done: number; name: string } | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => source === "usb" && getUsbPlaybackSnapshot().state === 2);
+  const [usbFile, setUsbFile] = useState(() => getUsbPlaybackSnapshot().file);
   const [volume, setVolume] = useState(() => { try { return Number(window.localStorage.getItem("audeando.records.volume") ?? 72); } catch { return 72; } });
   const [streamUrl, setStreamUrl] = useState("");
   const [streamName, setStreamName] = useState("Stream online");
@@ -89,6 +90,7 @@ export default function DelgadoRecords() {
       const snapshot = getUsbPlaybackSnapshot();
       setPlaying(snapshot.state === 2);
       setElapsed(snapshot.elapsed);
+      setUsbFile(snapshot.file);
     } else {
       setPlaying(false);
       setElapsed(0);
@@ -201,7 +203,8 @@ export default function DelgadoRecords() {
   const next = () => { if (tracks.length) setIndex(i => (i + 1) % tracks.length); };
   const previous = () => { if (tracks.length) setIndex(i => (i - 1 + tracks.length) % tracks.length); };
   const mediaUrl = source === "pc" ? current?.url : source === "internet" || source === "radio" ? activeStream?.url : undefined;
-  const mediaName = source === "pc" ? current?.name : activeStream?.name || (source === "usb" ? "USB XR12" : "Sin fuente online");
+  const usbTrackName = usbFile.split(/[\\/]/).pop()?.trim();
+  const mediaName = source === "pc" ? current?.name : source === "usb" ? (usbTrackName || "USB XR12") : activeStream?.name || "Sin fuente online";
   const format = (n: number) => { const m = Math.floor(n / 60); return m + ":" + String(Math.floor(n % 60)).padStart(2,"0"); };
 
   return <main className="min-h-[100dvh] bg-[#f5f5f7] text-[#1d1d1f] overflow-x-hidden">
@@ -226,11 +229,11 @@ export default function DelgadoRecords() {
           <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-[#86868b]"><span>NOW PLAYING</span><span className="flex items-center gap-2"><Wifi size={13}/> SOURCE · {source.toUpperCase()}</span></div>
           <div className="flex flex-col md:flex-row items-center gap-7 py-7">
             <div className="relative w-56 h-56 md:w-64 md:h-64 shrink-0 rounded-full bg-gradient-to-br from-[#282b2d] via-[#08090a] to-[#24282a] border border-[#d2d2d7] shadow-[0_18px_65px_rgba(0,0,0,.65)] flex items-center justify-center">
-              <div className={`absolute inset-3 rounded-full border border-black/[0.07] ${playing?"animate-[spin_5s_linear_infinite]":""}`}><div className="absolute inset-4 rounded-full border border-black/[0.05]"/><div className="absolute inset-8 rounded-full border border-black/[0.05]"/><div className="absolute inset-12 rounded-full border border-black/[0.05]"/></div>
+              <div className={`absolute inset-3 rounded-full border border-black/[0.07] ${playing?"animate-[spin_5s_linear_infinite] motion-reduce:animate-none":""}`}><div className="absolute inset-4 rounded-full border border-black/[0.05]"/><div className="absolute inset-8 rounded-full border border-black/[0.05]"/><div className="absolute inset-12 rounded-full border border-black/[0.05]"/></div>
               <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#d6b36d] via-[#a27a37] to-[#65471e] border border-[#f3d48b]/40 shadow-[0_0_35px_rgba(194,149,66,.25)] flex items-center justify-center z-10"><Disc3 size={42} className="text-[#16130d]"/></div>
               <div className="absolute bottom-5 text-[8px] tracking-[0.35em] text-[#a1a1a6]">DELGADO · RECORDS</div>
             </div>
-            <div className="min-w-0 flex-1 text-center md:text-left"><div className="text-xs tracking-[0.2em] text-[#9b7837] mb-3">{source==="usb"?"XR12 USB PLAYER":source==="pc"?"LOCAL LIBRARY":source==="radio"?"ONLINE RADIO":"INTERNET AUDIO"}</div><h2 className="text-2xl md:text-3xl font-light truncate">{mediaName || "Selecciona música"}</h2><p className="text-sm text-[#6e6e73] mt-2">{source==="pc"&&current?current.file.name:"DELGADO RECORDS · Audio source"}</p><div className="mt-6 flex items-center justify-center md:justify-start gap-3"><button onClick={previous} disabled={!tracks.length||source!=="pc"} className="p-3 text-[#6e6e73] hover:text-[#1d1d1f] disabled:opacity-20"><SkipBack/></button><button onClick={playing?pause:play} className="w-14 h-14 rounded-full bg-[#b99a55] text-white shadow-[0_0_28px_rgba(210,174,102,.22)] flex items-center justify-center hover:scale-105 transition"><span>{playing?<Pause size={23}/>:<Play size={23} fill="currentColor"/>}</span></button><button onClick={next} disabled={!tracks.length||source!=="pc"} className="p-3 text-[#6e6e73] hover:text-[#1d1d1f] disabled:opacity-20"><SkipForward/></button></div>
+            <div className="min-w-0 flex-1 text-center md:text-left"><div className="text-xs tracking-[0.2em] text-[#9b7837] mb-3">{source==="usb"?"XR12 USB PLAYER":source==="pc"?"LOCAL LIBRARY":source==="radio"?"ONLINE RADIO":"INTERNET AUDIO"}</div><h2 className="text-2xl md:text-3xl font-light truncate">{mediaName || "Selecciona música"}</h2><p className="text-sm text-[#6e6e73] mt-2">{source==="pc"&&current?current.file.name:source==="usb"&&usbTrackName?`DELGADO RECORDS · ${usbTrackName}`:"DELGADO RECORDS · Audio source"}</p><div className="mt-6 flex items-center justify-center md:justify-start gap-3"><button onClick={previous} disabled={!tracks.length||source!=="pc"} className="p-3 text-[#6e6e73] hover:text-[#1d1d1f] disabled:opacity-20"><SkipBack/></button><button onClick={playing?pause:play} className="w-14 h-14 rounded-full bg-[#b99a55] text-white shadow-[0_0_28px_rgba(210,174,102,.22)] flex items-center justify-center hover:scale-105 transition"><span>{playing?<Pause size={23}/>:<Play size={23} fill="currentColor"/>}</span></button><button onClick={next} disabled={!tracks.length||source!=="pc"} className="p-3 text-[#6e6e73] hover:text-[#1d1d1f] disabled:opacity-20"><SkipForward/></button></div>
             <div className="mt-6 flex items-center gap-3"><Volume2 size={16} className="text-[#6e6e73]"/><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))} className="w-full accent-[#b99a55]"/><span className="text-xs text-[#6e6e73] w-8">{volume}%</span></div>
           </div>
           </div>
