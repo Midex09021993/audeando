@@ -6,7 +6,7 @@ import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, getNativeUdpBr
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
-  Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
+  Activity, Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
   Wifi, X, Zap, Disc3
 } from "lucide-react";
 
@@ -115,12 +115,12 @@ const ControllerDemo = () => {
   const detailTabs = ["PREAMP", "GATE", "EQ", "COMP", "SENDS"];
 
   return (
-    <div className="h-[100dvh] min-h-0 bg-[#101214] text-[#e7e9eb] flex flex-col overflow-hidden">
-      <header className="h-10 shrink-0 border-b border-white/10 bg-[#181a1d] flex items-center justify-between px-2 md:px-4 gap-2">
+    <div className="h-[100dvh] min-h-0 bg-[#090b0d] text-[#e9edf0] flex flex-col overflow-hidden selection:bg-[#d6b36a]/30">
+      <header className="h-14 shrink-0 border-b border-white/[0.08] bg-[#111416] flex items-center justify-between px-3 md:px-5 gap-3 shadow-[0_4px_20px_#0003]">
         <div className="flex items-center gap-2 md:gap-4 min-w-0">
           <button onClick={() => navigate("/")} className="p-2 rounded-lg hover:bg-white/5 text-white/65" aria-label="Volver"><ArrowLeft size={17}/></button>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#d2a64f]/15 border border-[#d2a64f]/25 flex items-center justify-center text-[#d2a64f]"><AudioLines size={17}/></div>
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d7b66f]/20 to-[#9e793a]/5 border border-[#d2a64f]/25 flex items-center justify-center text-[#d8b76c] shadow-[0_0_18px_#d2a64f08]"><AudioLines size={18}/></div>
             <div><div className="text-[12px] font-bold tracking-[0.18em]">AUDEANDO</div><div className="text-[9px] tracking-widest text-white/35">CONTROL DIGITAL</div></div>
           </div>
         </div>
@@ -132,7 +132,7 @@ const ControllerDemo = () => {
         </div>
       </header>
 
-      <div className="h-8 shrink-0 border-b border-white/10 flex items-center justify-between px-2 md:px-4 bg-[#141619] gap-2">
+      <div className="h-11 shrink-0 border-b border-white/[0.07] flex items-center justify-between px-3 md:px-5 bg-[#101315] gap-2">
         <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">BEHRINGER XR12 · USB STEREO 17/18</span><span className="text-[10px] text-white/35 hidden sm:inline">Entradas · Buses · Main LR</span></div>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => <button key={t} onClick={() => setSection(t)} className={`px-3 py-2 text-[10px] font-semibold tracking-wider rounded-sm whitespace-nowrap ${section===t ? "text-[#e2bd71] border-b-2 border-[#d2a64f] bg-white/[0.03]" : "text-white/40 hover:text-white/70"}`}>{t}</button>)}
@@ -141,17 +141,17 @@ const ControllerDemo = () => {
 
       {section === "CANALES" || section === "AUXILIARES" ? (
         <>
-          <div className="h-7 shrink-0 px-2 md:px-4 flex items-center justify-between border-b border-white/5 bg-[#121416] gap-2">
+          <div className="h-10 shrink-0 px-3 md:px-5 flex items-center justify-between border-b border-white/[0.06] bg-[#0e1113] gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {["1–8","9–16","Aux / USB","Todos"].map(l => <button key={l} onClick={() => setLayer(l)} className={`px-3 py-1.5 rounded text-[10px] font-medium whitespace-nowrap ${layer===l ? "bg-[#d2a64f]/15 text-[#d9b96f]" : "text-white/40 hover:bg-white/5"}`}><Layers3 size={12} className="inline mr-1.5"/>{l}</button>)}
             </div>
             <div className="flex items-center gap-2 text-[10px] text-white/35 shrink-0"><span className="hidden sm:inline">Vista</span><button className="p-1.5 hover:bg-white/5 rounded"><SlidersHorizontal size={14}/></button></div>
           </div>
 
-          <main className="flex-1 min-h-0 overflow-hidden p-1">
-            <div className="h-full min-h-0 flex min-w-max gap-1">
+          <main className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden p-2 md:p-3 bg-[radial-gradient(ellipse_at_top,#1a2022_0%,#0b0d0f_60%)]">
+            <div className="h-full min-h-0 flex min-w-max gap-2.5 pb-1">
               {visibleChannels.map(channel => (
-                <div key={channel.id} className={`w-[104px] sm:w-[110px] xl:w-[116px] shrink-0 h-full min-h-0 flex flex-col rounded-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-gradient-to-b from-[#282b2e] via-[#222528] to-[#1c1f21]" : "border-[#34383b] bg-gradient-to-b from-[#24272a] via-[#202326] to-[#1a1d1f]"}`}>
+                <div key={channel.id} className={`w-[116px] sm:w-[128px] xl:w-[136px] shrink-0 h-full min-h-0 flex flex-col rounded-xl border overflow-hidden transition-all shadow-[0_10px_24px_#0003] ${selected===channel.id-1 ? "border-[#d2a64f]/45 bg-gradient-to-b from-[#252a2b] via-[#1c2123] to-[#15191b] ring-1 ring-[#d2a64f]/10" : "border-white/[0.07] bg-gradient-to-b from-[#202526] via-[#191e20] to-[#141819] hover:border-white/[0.14]"}`}>
                   <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-10 shrink-0 px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.025]">
                     <span className="text-[9px] tracking-wider text-white/35">{channel.short}</span>
                     <span className="text-[11px] font-semibold truncate max-w-full">{channel.name}</span>
@@ -194,7 +194,7 @@ const ControllerDemo = () => {
                   </div>
                 </div>
               ))}
-              <div className="w-[72px] sm:w-[76px] xl:w-[80px] h-full min-h-0 flex flex-col border border-[#d2a64f]/25 rounded-t-md bg-[#211e18] overflow-hidden">
+              <div className="w-[88px] sm:w-[96px] xl:w-[104px] h-full min-h-0 flex flex-col border border-[#d2a64f]/30 rounded-xl bg-gradient-to-b from-[#28231a] to-[#171512] overflow-hidden shadow-[0_12px_30px_#0005]">
                 <div className="h-9 shrink-0 flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
                 <div className="h-4 shrink-0 py-0.5 flex justify-center"><div className="flex gap-[2px] h-2 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
@@ -207,7 +207,7 @@ const ControllerDemo = () => {
               </div>
             </div>
           </main>
-          <footer className="shrink-0 h-6 border-t border-white/10 bg-[#17191b] px-2 md:px-4 flex items-center justify-between text-[9px] text-white/35"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">{connected ? (connectionMode === "real" ? "OSC · XR12 real · Control bidireccional" : "OSC · Simulador conectado · Estados sincronizados") : "Faders de demostración · Sin conexión"}</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
+          <footer className="shrink-0 h-8 border-t border-white/[0.08] bg-[#111416] px-3 md:px-5 flex items-center justify-between text-[10px] text-white/40"><span><Mic2 size={12} className="inline mr-1.5"/>Canal seleccionado: {current.name}</span><span className="hidden sm:block">{connected ? (connectionMode === "real" ? "OSC · XR12 real · Control bidireccional" : "OSC · Simulador conectado · Estados sincronizados") : "Faders de demostración · Sin conexión"}</span><button onClick={()=>setShowDetail(true)} className="text-[#d2a64f] hover:text-white">Abrir canal <ChevronDown size={12} className="inline"/></button></footer>
         </>
       ) : (
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
@@ -218,7 +218,7 @@ const ControllerDemo = () => {
 
       {showDetail && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={()=>setShowDetail(false)}>
-          <div onClick={e=>e.stopPropagation()} className="w-full sm:max-w-4xl max-h-[92dvh] rounded-t-2xl sm:rounded-xl border border-white/10 bg-[#1a1c1f] shadow-2xl flex flex-col overflow-hidden">
+          <div onClick={e=>e.stopPropagation()} className="w-full sm:max-w-4xl max-h-[92dvh] rounded-t-2xl sm:rounded-2xl border border-white/[0.09] bg-[#171b1d] shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/10"><div><p className="text-[10px] tracking-widest text-white/35">{current.short} · DETALLE DEL CANAL</p><h2 className="text-base font-semibold">{current.name}</h2></div><button onClick={()=>setShowDetail(false)} className="p-2 rounded hover:bg-white/5 text-white/55"><X size={18}/></button></div>
             <div className="flex gap-1 overflow-x-auto px-3 pt-2 border-b border-white/10">{detailTabs.map(t=><button key={t} onClick={()=>setDetailTab(t)} className={`px-4 py-2.5 text-[10px] tracking-wider font-semibold whitespace-nowrap ${detailTab===t?"text-[#d2a64f] border-b-2 border-[#d2a64f]":"text-white/40"}`}>{t}</button>)}</div>
             <div className="p-4 sm:p-6 overflow-y-auto flex-1">
