@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, Wifi, AlertCircle } from "lucide-react";
+import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, AlertCircle } from "lucide-react";
 import { decodeOscMessage } from "@/lib/audio-core/osc/codec";
 
 const oscText = (value: string) => { const bytes = new TextEncoder().encode(value + "\0"); const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4); padded.set(bytes); return padded; };
