@@ -112,17 +112,19 @@ export default function DelgadoRecords() {
       const usbSnapshot = getUsbPlaybackSnapshot();
       if (usbSnapshot.selectedIndex === null) { setNotice("Selecciona una pista USB desde Biblioteca antes de reproducir."); return; }
       try {
-        await xr12Session.sendOsc({ address: "/-action/recselect", args: [usbSnapshot.selectedIndex] });
+        // X AIR Edit's verified Play command is the transport state 2.
+        // Do not send the unverified recselect action here: it interfered with playback in testing.
         await xr12Session.sendOsc({ address: "/-stat/tape/state", args: [2] });
-        publishUsbPlayback({ selectedIndex: usbSnapshot.selectedIndex, state: 2 });
-        setNotice(`XR12 conectada · Orden de reproducción enviada para pista ${usbSnapshot.selectedIndex}.`);
+        publishUsbPlayback({ selectedIndex: usbSnapshot.selectedIndex });
+        setNotice(`XR12 conectada · Play enviado para la pista USB seleccionada.`);
         window.setTimeout(() => {
           void Promise.all([
             xr12Session.sendOsc({ address: "/-stat/tape/state", args: [] }),
             xr12Session.sendOsc({ address: "/-stat/tape/file", args: [] }),
             xr12Session.sendOsc({ address: "/-stat/tape/etime", args: [] }),
+            xr12Session.sendOsc({ address: "/-stat/tape/rtime", args: [] }),
           ]).catch(() => undefined);
-        }, 180);
+        }, 500);
       }
       catch { setNotice("XR12 conectada, pero no se pudo enviar el comando USB."); }
       return;
