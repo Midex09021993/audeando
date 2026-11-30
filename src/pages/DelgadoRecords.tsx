@@ -6,7 +6,7 @@ import OscDiagnosticPanel from "@/components/OscDiagnosticPanel";
 import { getSharedMixerSession, getUsbPlaybackSnapshot, subscribeUsbPlayback, publishUsbPlayback } from "@/lib/audio-core/shared-session";
 import type { ConnectionSnapshot } from "@/lib/audio-core/types";
 
-type Track = { id: string; name: string; file: File; url: string; xr12File?: File; xr12Url?: string; conversionError?: string };
+type Track = { id: string; name: string; file: File; url: string; xr12File?: File; xr12Url?: string; conversionError?: string; conversionStatus: "converting" | "ready" | "error" };
 
 const XR12_SAMPLE_RATE = 48_000;
 
@@ -14,7 +14,9 @@ async function convertToXr12Wav(file: File): Promise<File> {
   const context = new AudioContext();
   try {
     const decoded = await context.decodeAudioData(await file.arrayBuffer());
+    if (!decoded.length || !Number.isFinite(decoded.duration) || decoded.duration <= 0) throw new Error("El archivo no contiene audio válido.");
     const frames = Math.ceil(decoded.duration * XR12_SAMPLE_RATE);
+    if (frames * 4 + 44 > 0xffffffff) throw new Error("El audio supera el límite de WAV clásico (4 GB).");
     const offline = new OfflineAudioContext(2, frames, XR12_SAMPLE_RATE);
     const source = offline.createBufferSource();
     source.buffer = decoded;
@@ -23,38 +25,23 @@ async function convertToXr12Wav(file: File): Promise<File> {
     const rendered = await offline.startRendering();
     const left = rendered.getChannelData(0);
     const right = rendered.getChannelData(1);
-    const dataBytes = rendered.length * 2 * 2;
+    const dataBytes = rendered.length * 4;
     const wav = new ArrayBuffer(44 + dataBytes);
     const view = new DataView(wav);
-    const writeAscii = (offset: number, value: string) => {
-      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
-    };
-    writeAscii(0, "RIFF");
-    view.setUint32(4, 36 + dataBytes, true);
-    writeAscii(8, "WAVE");
-    writeAscii(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 2, true);
-    view.setUint32(24, XR12_SAMPLE_RATE, true);
-    view.setUint32(28, XR12_SAMPLE_RATE * 4, true);
-    view.setUint16(32, 4, true);
-    view.setUint16(34, 16, true);
-    writeAscii(36, "data");
-    view.setUint32(40, dataBytes, true);
+    const writeAscii = (offset: number, value: string) => { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); };
+    writeAscii(0, "RIFF"); view.setUint32(4, 36 + dataBytes, true); writeAscii(8, "WAVE"); writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+    view.setUint32(24, XR12_SAMPLE_RATE, true); view.setUint32(28, XR12_SAMPLE_RATE * 4, true);
+    view.setUint16(32, 4, true); view.setUint16(34, 16, true); writeAscii(36, "data"); view.setUint32(40, dataBytes, true);
     let offset = 44;
     for (let i = 0; i < rendered.length; i++) {
-      const l = Math.max(-1, Math.min(1, left[i]));
-      const r = Math.max(-1, Math.min(1, right[i]));
+      const l = Math.max(-1, Math.min(1, left[i])); const r = Math.max(-1, Math.min(1, right[i]));
       view.setInt16(offset, l < 0 ? l * 32768 : l * 32767, true);
-      view.setInt16(offset + 2, r < 0 ? r * 32768 : r * 32767, true);
-      offset += 4;
+      view.setInt16(offset + 2, r < 0 ? r * 32768 : r * 32767, true); offset += 4;
     }
-    const baseName = file.name.split(".").slice(0, -1).join(".") || file.name;
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || file.name;
     return new File([wav], `${baseName}_XR12.wav`, { type: "audio/wav", lastModified: Date.now() });
-  } finally {
-    await context.close().catch(() => undefined);
-  }
+  } finally { await context.close().catch(() => undefined); }
 }
 
 const sourceCards = [
@@ -72,6 +59,7 @@ export default function DelgadoRecords() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [source, setSource] = useState<string>(() => { try { return window.localStorage.getItem("audeando.records.source") || "pc"; } catch { return "pc"; } });
   const [tracks, setTracks] = useState<Track[]>([]);
+  const [conversionProgress, setConversionProgress] = useState<{ total: number; done: number } | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => source === "usb" && getUsbPlaybackSnapshot().state === 2);
   const [volume, setVolume] = useState(() => { try { return Number(window.localStorage.getItem("audeando.records.volume") ?? 72); } catch { return 72; } });
@@ -135,25 +123,24 @@ export default function DelgadoRecords() {
   };
   const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); };
   const addFiles = async (files: FileList | null) => {
-    if (!files) return;
-    const audioFiles = Array.from(files).filter(file => file.type.startsWith("audio/"));
-    if (!audioFiles.length) { setNotice("No se detectaron archivos de audio compatibles"); return; }
-    setNotice(`Preparando ${audioFiles.length} archivo(s) para XR12 · 48 kHz estéreo PCM 16-bit…`);
-    const added = await Promise.all(audioFiles.map(async file => {
-      const track: Track = { id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) };
-      try {
-        track.xr12File = await convertToXr12Wav(file);
-        track.xr12Url = URL.createObjectURL(track.xr12File);
-      } catch (error) {
-        track.conversionError = error instanceof Error ? error.message : "No se pudo convertir el audio";
-      }
-      return track;
+    if (!files || conversionProgress) return;
+    const supportedExtensions = /\\.(wav|wave|mp3|mp2|aac|m4a|flac|ogg|oga|opus|webm|aiff|aif)$/i;
+    const audioFiles = Array.from(files).filter(file => file.type.startsWith("audio/") || supportedExtensions.test(file.name));
+    if (!audioFiles.length) { setNotice("No se detectaron archivos de audio compatibles."); return; }
+    const pending = audioFiles.map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file), conversionStatus: "converting" as const }));
+    setTracks(prev => [...prev, ...pending]); setSource("pc"); setConversionProgress({ total: pending.length, done: 0 });
+    setNotice("Conversión XR12 iniciada · 48 kHz · estéreo · PCM 16-bit WAV.");
+    let done = 0;
+    const added = await Promise.all(pending.map(async track => {
+      const result: Track = { ...track };
+      try { result.xr12File = await convertToXr12Wav(track.file); result.xr12Url = URL.createObjectURL(result.xr12File); result.conversionStatus = "ready"; }
+      catch (error) { result.conversionError = error instanceof Error ? error.message : "No se pudo convertir el audio"; result.conversionStatus = "error"; }
+      done += 1; setConversionProgress({ total: pending.length, done });
+      setTracks(prev => prev.map(item => item.id === result.id ? result : item)); return result;
     }));
-    setTracks(prev => [...prev, ...added]);
-    setSource("pc");
-    const ready = added.filter(track => track.xr12File).length;
-    const failed = added.length - ready;
-    setNotice(`${added.length} pista(s) añadidas · ${ready} preparada(s) para XR12${failed ? ` · ${failed} conversión(es) fallida(s)` : ""}`);
+    setConversionProgress(null);
+    const ready = added.filter(track => track.conversionStatus === "ready").length; const failed = added.length - ready;
+    setNotice(`Conversión terminada · ${ready}/${added.length} lista(s) para XR12${failed ? ` · ${failed} con error` : ""}`);
     if (!tracks.length && added.length) setIndex(0);
   };
   const removeTrack = (id: string) => {
@@ -210,9 +197,10 @@ export default function DelgadoRecords() {
         <div className="flex items-center justify-between mb-5"><div><p className="text-[10px] tracking-[0.2em] text-[#86868b]">SOURCE SETUP</p><h3 className="text-lg font-light mt-1">Biblioteca & streaming</h3></div><ListMusic className="text-[#9b7837]" size={19}/></div>
         {(source==="internet"||source==="radio")&&<div className="space-y-3 mb-5"><label className="block text-xs text-[#6e6e73]">Nombre de la fuente<input value={streamName} onChange={e=>setStreamName(e.target.value)} placeholder="Radio / stream" className="mt-1 w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] px-3 py-2.5 text-sm text-[#1d1d1f] outline-none focus:border-[#b99a55]/60"/></label><label className="block text-xs text-[#6e6e73]">URL directa de audio<input value={streamUrl} onChange={e=>setStreamUrl(e.target.value)} placeholder="https://.../stream.mp3" className="mt-1 w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] px-3 py-2.5 text-sm text-[#1d1d1f] outline-none focus:border-[#b99a55]/60"/></label><button onClick={loadStream} className="w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] py-2.5 text-sm hover:bg-[#e8e8ed]">Cargar stream</button><p className="text-[10px] text-[#86868b]">Se requiere una URL de audio directa compatible con el navegador; algunos streams pueden bloquear reproducción por CORS.</p></div>}
         {source==="usb"&&<Xr12UsbPlayer session={xr12Session} />}
+        {conversionProgress && <div className="mb-4 rounded-xl border border-[#b99a55]/25 bg-[#b99a55]/[0.06] p-3"><div className="flex items-center justify-between text-xs"><span className="font-medium text-[#9b7837]">Preparando audio para XR12…</span><span className="tabular-nums">{conversionProgress.done}/{conversionProgress.total}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e5e5ea]"><div className="h-full rounded-full bg-[#b99a55] transition-all" style={{width: `${conversionProgress.done / conversionProgress.total * 100}%`}}/></div><p className="mt-2 text-[10px] text-[#6e6e73]">48 kHz · Estéreo · PCM 16-bit · WAV</p></div>}
         <div className="flex items-center justify-between mb-3"><span className="text-xs text-[#6e6e73]">{tracks.length} pistas locales</span><button onClick={()=>document.getElementById("music-files")?.click()} className="text-xs text-[#9b7837] hover:text-[#1d1d1f]"><FolderOpen size={14} className="inline mr-1"/>Agregar</button></div>
         <div className="max-h-[300px] overflow-auto space-y-1">
-          {tracks.length===0?<div className="rounded-xl border border-dashed border-[#d2d2d7] p-7 text-center"><Music2 className="mx-auto text-[#a1a1a6] mb-2" size={25}/><p className="text-sm text-[#6e6e73]">Tu biblioteca está vacía</p><p className="text-xs text-[#a1a1a6] mt-1">Agrega audio desde tu PC para probar el reproductor.</p></div>:tracks.map((track,i)=><div key={track.id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 ${index===i&&source==="pc"?"bg-[#b99a55]/10 border border-[#b99a55]/20":"hover:bg-white/[0.04]"}`}><button onClick={()=>{setIndex(i);setSource("pc");}} className="flex-1 min-w-0 text-left"><span className="block text-sm truncate">{track.name}</span><span className="flex items-center gap-1 text-[10px] mt-1">{track.xr12File?<><CheckCircle2 size={12} className="text-emerald-600"/><span className="text-emerald-700">XR12 · 48 kHz · Stereo · PCM 16-bit</span></>:<><AlertCircle size={12} className="text-amber-600"/><span className="text-amber-700 truncate">{track.conversionError||"Conversión no disponible"}</span></>}</span></button>{track.xr12Url&&<a href={track.xr12Url} download={track.xr12File?.name} aria-label="Descargar WAV compatible XR12" title="Descargar WAV preparado para XR12" className="text-[#9b7837] hover:text-[#1d1d1f] p-1"><Download size={15}/></a>}<button onClick={()=>removeTrack(track.id)} aria-label="Eliminar pista" className="text-[#a1a1a6] hover:text-red-500 p-1"><Trash2 size={14}/></button></div>)}
+          {tracks.length===0?<div className="rounded-xl border border-dashed border-[#d2d2d7] p-7 text-center"><Music2 className="mx-auto text-[#a1a1a6] mb-2" size={25}/><p className="text-sm text-[#6e6e73]">Tu biblioteca está vacía</p><p className="text-xs text-[#a1a1a6] mt-1">Agrega audio desde tu PC para probar el reproductor.</p></div>:tracks.map((track,i)=><div key={track.id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 ${index===i&&source==="pc"?"bg-[#b99a55]/10 border border-[#b99a55]/20":"hover:bg-white/[0.04]"}`}><button onClick={()=>{setIndex(i);setSource("pc");}} className="flex-1 min-w-0 text-left"><span className="block text-sm truncate">{track.name}</span><span className="flex items-center gap-1 text-[10px] mt-1">{track.conversionStatus==="ready"?<><CheckCircle2 size={12} className="text-emerald-600"/><span className="text-emerald-700">LISTO · WAV XR12 · 48 kHz · Stereo · PCM 16-bit</span></>:track.conversionStatus==="converting"?<><Activity size={12} className="text-[#b99a55] animate-pulse"/><span className="text-[#9b7837]">Convirtiendo audio…</span></>:<><AlertCircle size={12} className="text-amber-600"/><span className="text-amber-700 truncate">{track.conversionError||"Conversión no disponible"}</span></>}</span></button>{track.xr12Url&&<a href={track.xr12Url} download={track.xr12File?.name} aria-label="Descargar WAV compatible XR12" title="Descargar WAV preparado para XR12" className="text-[#9b7837] hover:text-[#1d1d1f] p-1"><Download size={15}/></a>}<button onClick={()=>removeTrack(track.id)} aria-label="Eliminar pista" className="text-[#a1a1a6] hover:text-red-500 p-1"><Trash2 size={14}/></button></div>)}
         </div>
       </section>
       </div>
