@@ -83,4 +83,18 @@ describe("AudioDeviceSession", () => {
     const session = new AudioDeviceSession(new MR18Adapter(), new FakeTransport());
     await expect(session.sendControl({ channel: "1", control: "fader", value: 0.4 })).rejects.toThrow("not connected");
   });
+
+  it("runs a complete simulated MR18 session and synchronizes channel values", async () => {
+    const { MR18SimulatorTransport } = await import("./osc/simulator-transport");
+    const transport = new MR18SimulatorTransport();
+    const session = new AudioDeviceSession(new MR18Adapter(), transport);
+    await session.connect({ host: "127.0.0.1" });
+    expect(session.connection.state).toBe("connected");
+    expect(session.state.values["input:1:fader"]).toBeCloseTo(0.72);
+    expect(session.state.values["input:18:pan"]).toBeCloseTo(0.5);
+    await session.sendControl({ channel: "input:2", control: "fader", value: 0.25 });
+    expect(session.state.values["input:2:fader"]).toBeCloseTo(0.25);
+    await session.disconnect();
+  });
+
 });
