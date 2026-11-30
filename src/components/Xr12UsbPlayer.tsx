@@ -161,9 +161,8 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         setSelectingIndex(entry.index);
         setCommandStatus(`Seleccionando y preparando reproducción · ${entry.name}`);
         await send("/-action/recselect", [entry.index]);
-        // recselect chooses the indexed file; explicitly start playback after the selection command.
-        await new Promise(resolve => window.setTimeout(resolve, 300));
-        await send("/-stat/tape/state", [2]);
+        // recselect is the selection/play action. Do not send a second Play command:
+        // it can race the XR12's file selection and leave the previous file active.
         for (let attempt = 0; attempt < 5; attempt++) {
           await new Promise(resolve => window.setTimeout(resolve, 250));
           await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime")]);
