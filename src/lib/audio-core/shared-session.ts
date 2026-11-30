@@ -1,4 +1,4 @@
-import { AudioDeviceSession, MR18Adapter, WindowsBridgeDatagramTransport, getNativeUdpBridge, NativeBridgeDatagramTransport } from "@/lib/audio-core";
+import { AudioDeviceSession } from "./session";\nimport { MR18Adapter } from "./adapters/mr18";\nimport { WindowsBridgeDatagramTransport } from "./osc/windows-bridge-transport";\nimport { NativeBridgeDatagramTransport } from "./osc/native-bridge-transport";\nimport { getNativeUdpBridge } from "./osc/native-runtime";
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 
 const DEFAULT_BRIDGE = "ws://127.0.0.1:8765";
