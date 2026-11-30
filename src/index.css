@@ -351,3 +351,38 @@
   background: hsl(var(--primary) / 0.2);
   color: hsl(var(--text-primary));
 }
+
+
+/* AUDEANDO mixer controls */
+.vertical-fader {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  cursor: pointer;
+  touch-action: none;
+}
+.vertical-fader::-webkit-slider-runnable-track {
+  width: 4px;
+  background: transparent;
+}
+.vertical-fader::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 30px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e7e9eb, #9ca0a4);
+  border: 1px solid #85898d;
+  box-shadow: 0 2px 4px #0008;
+}
+.vertical-fader::-moz-range-thumb {
+  width: 30px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e7e9eb, #9ca0a4);
+  border: 1px solid #85898d;
+  box-shadow: 0 2px 4px #0008;
+}
+.vertical-fader::-moz-range-track { background: transparent; width: 4px; }
