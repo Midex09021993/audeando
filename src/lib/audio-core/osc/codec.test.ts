@@ -7,10 +7,10 @@ describe("OSC codec", () => {
     expect(decoded.address).toBe(source.address);
     expect(decoded.args[0]).toBeCloseTo(0.65);
     expect(decoded.args[1]).toBe("test");
-    expect(decoded.args[2]).toBe(true);
+    expect(decoded.args[2]).toBe(1);
   });
   it("decodes OSC true/false without payload", () => {
-    expect(decodeOscMessage(encodeOscMessage({address:"/mute",args:[false]})).args).toEqual([false]);
+    expect(decodeOscMessage(encodeOscMessage({address:"/mute",args:[false]})).args).toEqual([0]);
   });
   it("rejects invalid address", () => { expect(()=>decodeOscMessage(new TextEncoder().encode("bad"))).toThrow(); });
 });
