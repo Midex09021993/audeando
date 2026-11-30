@@ -72,7 +72,7 @@ export default function DelgadoRecords() {
       </div>
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-7">
         {sourceCards.map(card => { const Icon=card.icon; const selected=source===card.id; return <button key={card.id} onClick={()=>{setSource(card.id);setNotice(card.id==="usb"?"XR12 desconectada · Modo preparación":"Fuente seleccionada: "+card.label);}} className={`rounded-[22px] p-4 md:p-5 text-left border transition-all ${selected?"border-[#b99a55]/60 bg-[#b99a55]/[0.09] shadow-[0_4px_24px_rgba(0,0,0,0.04)]":"border-[#d2d2d7] bg-white hover:bg-[#f0f0f2]"}`}>
-          <div className="flex justify-between items-start"><Icon className={selected?"text-[#a9823e]":"text-[#6e6e73]"} size={21}/>{card.id==="usb"&&}</div><div className="font-medium tracking-widest text-sm mt-4">{card.label}</div><div className="text-xs text-[#86868b] mt-1">{card.detail}</div>
+          <div className="flex justify-between items-start"><Icon className={selected?"text-[#a9823e]":"text-[#6e6e73]"} size={21}/>}</div><div className="font-medium tracking-widest text-sm mt-4">{card.label}</div><div className="text-xs text-[#86868b] mt-1">{card.detail}</div>
         </button>})}
       </section>
       <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] gap-5">
