@@ -44,7 +44,7 @@ const ControllerDemo = () => {
   const detailTabs = ["PREAMP", "GATE", "EQ", "COMP", "SENDS"];
 
   return (
-    <div className="min-h-[100dvh] bg-[#101214] text-[#e7e9eb] flex flex-col overflow-hidden">
+    <div className="h-[100dvh] min-h-0 bg-[#101214] text-[#e7e9eb] flex flex-col overflow-hidden">
       <header className="h-10 shrink-0 border-b border-white/10 bg-[#181a1d] flex items-center justify-between px-2 md:px-4 gap-2">
         <div className="flex items-center gap-2 md:gap-4 min-w-0">
           <button onClick={() => navigate("/")} className="p-2 rounded-lg hover:bg-white/5 text-white/65" aria-label="Volver"><ArrowLeft size={17}/></button>
@@ -77,10 +77,10 @@ const ControllerDemo = () => {
             <div className="flex items-center gap-2 text-[10px] text-white/35 shrink-0"><span className="hidden sm:inline">Vista</span><button className="p-1.5 hover:bg-white/5 rounded"><SlidersHorizontal size={14}/></button></div>
           </div>
 
-          <main className="flex-1 min-h-0 overflow-x-auto overflow-y-auto p-1">
-            <div className="flex h-full min-w-max gap-1">
+          <main className="flex-1 min-h-0 overflow-hidden p-1">
+            <div className="h-full min-h-0 flex min-w-max gap-1">
               {visibleChannels.map(channel => (
-                <div key={channel.id} className={`w-[76px] sm:w-[82px] xl:w-[88px] flex flex-col rounded-t-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
+                <div key={channel.id} className={`w-[76px] sm:w-[82px] xl:w-[88px] h-full min-h-0 flex flex-col rounded-t-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
                   <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-9 shrink-0 px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.025]">
                     <span className="text-[9px] tracking-wider text-white/35">{channel.short}</span>
                     <span className="text-[11px] font-semibold truncate max-w-full">{channel.name}</span>
@@ -95,7 +95,7 @@ const ControllerDemo = () => {
                       {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
                     </div>
                   </div>
-                  <div className="flex-1 min-h-[90px] flex items-stretch justify-center gap-1 px-1 relative overflow-hidden">
+                  <div className="flex-1 min-h-0 flex items-stretch justify-center gap-1 px-1 relative overflow-hidden">
                     <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">
                       {["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="relative text-right leading-none">{mark}<span className="absolute right-[-4px] top-1/2 w-1 h-px bg-white/25"/></span>)}
                     </div>
@@ -125,7 +125,7 @@ const ControllerDemo = () => {
                 <div className="h-9 shrink-0 flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
                 <div className="h-4 shrink-0 py-0.5 flex justify-center"><div className="flex gap-[2px] h-2 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
-                <div className="flex-1 min-h-[90px] flex items-stretch justify-center gap-1 relative px-1">
+                <div className="flex-1 min-h-0 flex items-stretch justify-center gap-1 relative px-1">
                   <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">{["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="text-right leading-none">{mark}</span>)}</div>
                   <div className="flex-1 relative flex justify-center py-2"><div className="absolute inset-y-2 w-[3px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-7 h-full relative z-10"/></div>
                   <div className="w-2.5 shrink-0 my-2 rounded-sm overflow-hidden bg-black relative border border-white/[0.04]"><div className="absolute inset-0 bg-gradient-to-t from-[#14834d] via-[#b4a629] to-[#c83c32] opacity-65"/><div className="absolute inset-x-0 bottom-0 bg-[#111315]" style={{height:`${100-Math.max(10,(master*2)%88)}%`}}/><div className="absolute inset-x-0 h-[2px] bg-white shadow-[0_0_4px_white]" style={{bottom:`${Math.max(10,(master*2)%88)}%`}}/></div>
