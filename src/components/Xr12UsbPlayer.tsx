@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, AlertCircle, Radio, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { decodeOscMessage } from "@/lib/audio-core/osc/codec";
 import { getSharedMixerSession } from "@/lib/audio-core/shared-session";
 import type { OscMessage } from "@/lib/audio-core/types";
 
