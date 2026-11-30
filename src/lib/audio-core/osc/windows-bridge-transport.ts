@@ -54,7 +54,7 @@ export class WindowsBridgeDatagramTransport implements DatagramTransport {
 
   async send(data: Uint8Array): Promise<void> {
     if (!this.opened || !this.socket || this.socket.readyState !== WebSocket.OPEN) throw new Error("Windows bridge is not connected.");
-    this.socket.send(data);
+    this.socket.send(new Uint8Array(data));
   }
 
   async close(): Promise<void> {
