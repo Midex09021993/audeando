@@ -38,10 +38,7 @@ export default function ConnectionSetupPanel({
     setLocalError("");
     if (!validHost) { setLocalError("Introduce una dirección IPv4 válida."); return; }
     if (!validPort) { setLocalError("El puerto debe estar entre 1 y 65535."); return; }
-    if (!nativeAvailable || !onConnect) {
-      setLocalError("Este navegador aún no tiene el puente UDP nativo. La conexión real requiere la app iPad de AUDEANDO; no se simulará una conexión.");
-      return;
-    }
+    if (!onConnect) { setLocalError("No está disponible el transporte de conexión."); return; }
     setConnecting(true);
     try {
       window.localStorage.setItem(STORAGE_KEY, host.trim());
