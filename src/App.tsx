@@ -7,6 +7,7 @@ import AnimatedRoutes from "./components/AnimatedRoutes";
 import { GlobalPlayerProvider } from "@/contexts/GlobalPlayerContext";
 import GlobalYouTubePlayer from "@/components/GlobalYouTubePlayer";
 import MiniPlayer from "@/components/MiniPlayer";
+import ControllerErrorBoundary from "@/components/ControllerErrorBoundary";
 
 const queryClient = new QueryClient();
 
@@ -18,7 +19,7 @@ const App = () => (
       <BrowserRouter>
         <GlobalPlayerProvider>
           <GlobalYouTubePlayer />
-          <AnimatedRoutes />
+          <ControllerErrorBoundary><AnimatedRoutes /></ControllerErrorBoundary>
           <MiniPlayer />
         </GlobalPlayerProvider>
       </BrowserRouter>
