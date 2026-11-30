@@ -69,7 +69,7 @@ class DiscoveryProtocol(asyncio.DatagramProtocol):
         values = parse_xinfo(data)
         if values is None: return
         model = next((v for v in values if any(code in v.upper() for code in ("XR12","XR16","XR18","MR12","MR16","MR18","X18"))), "X-Air / M-Air")
-        name = next((v for v in values if v and v != model and v not in ("X-AIR","M-AIR")), model)
+        name = next((v for v in values if v and v != model and v not in ("X-AIR","M-AIR") and not v.lower().startswith("v") and not (v.count(".") >= 1 and v.replace(".","").isdigit())), model)
         version = next((v for v in values if v.lower().startswith("v") or (v.count(".") >= 1 and v.replace(".","").isdigit())), "")
         self.mixers[addr[0]] = {"ip": addr[0], "model": model, "name": name, "version": version}
 
