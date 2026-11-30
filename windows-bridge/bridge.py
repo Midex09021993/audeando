@@ -93,7 +93,14 @@ async def discover_mixers(timeout: float = 2.4):
     loop = asyncio.get_running_loop()
     protocol = DiscoveryProtocol()
     transport, _ = await loop.create_datagram_endpoint(lambda: protocol, local_addr=("0.0.0.0", 0))
-    transport.set_broadcast(True)
+    # Windows asyncio ProactorDatagramTransport has no set_broadcast().
+    # Enable SO_BROADCAST on the underlying socket instead.
+    sock = transport.get_extra_info("socket")
+    if sock is None:
+        transport.close()
+        raise RuntimeError("Could not access the UDP socket for network discovery.")
+    import socket
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     transport.sendto(osc_discovery_packet(), ("255.255.255.255", 10024))
     await asyncio.sleep(timeout)
     transport.close()
