@@ -13,7 +13,8 @@ describe("OSC codec", () => {
     const encoded = encodeOscMessage({ address: "/-action/recselect", args: [1] });
     const decoded = decodeOscMessage(encoded);
     expect(decoded.args).toEqual([1]);
-    const addressBytes = new TextEncoder().encode("/-action/recselect\0").length;\n    const typeTagOffset = Math.ceil(addressBytes / 4) * 4;
+    const addressBytes = new TextEncoder().encode("/-action/recselect\0").length;
+    const typeTagOffset = Math.ceil(addressBytes / 4) * 4;
     expect(new TextDecoder().decode(encoded.slice(typeTagOffset, typeTagOffset + 4))).toBe(",i\0");
   });
   it("decodes OSC true/false without payload", () => {
