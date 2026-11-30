@@ -1,0 +1,82 @@
+import type { ConnectionListener, ConnectionOptions, ConnectionSnapshot, ControlValue, DeviceAdapter, DatagramTransport, MixerState, StateListener } from "./types";
+import { decodeOscMessage, encodeOscMessage } from "./osc/codec";
+
+/**
+ * Platform-neutral session orchestration. The native platform supplies the UDP transport.
+ * This class owns handshake, remote-change subscription, control writes and state events.
+ */
+export class AudioDeviceSession {
+  private snapshot: ConnectionSnapshot = { state: "disconnected" };
+  private mixerState: MixerState = { updatedAt: 0, values: {} };
+  private readonly connectionListeners = new Set<ConnectionListener>();
+  private readonly stateListeners = new Set<StateListener>();
+  private unsubscribeTransport?: () => void;
+
+  constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
+
+  get connection(): ConnectionSnapshot { return this.snapshot; }
+  get state(): MixerState { return this.mixerState; }
+
+  onConnection(listener: ConnectionListener): () => void {
+    this.connectionListeners.add(listener); listener(this.snapshot);
+    return () => this.connectionListeners.delete(listener);
+  }
+  onState(listener: StateListener): () => void {
+    this.stateListeners.add(listener); listener(this.mixerState);
+    return () => this.stateListeners.delete(listener);
+  }
+
+  private publishConnection(next: ConnectionSnapshot): void {
+    this.snapshot = next; for (const listener of this.connectionListeners) listener(next);
+  }
+  private publishState(): void {
+    for (const listener of this.stateListeners) listener(this.mixerState);
+  }
+
+  async connect(options: ConnectionOptions): Promise<void> {
+    if (this.snapshot.state === "connecting" || this.snapshot.state === "connected") return;
+    const port = options.port ?? this.adapter.descriptor.defaultPort ?? 10024;
+    this.publishConnection({ state: "connecting", device: this.adapter.descriptor, host: options.host, port });
+    try {
+      this.unsubscribeTransport = this.transport.subscribe((packet) => this.handlePacket(packet));
+      await this.transport.open(options.host, port);
+      await this.transport.send(encodeOscMessage({ address: "/info", args: [] }));
+      await this.transport.send(encodeOscMessage({ address: "/xremote", args: [] }));
+      // X-Air/M-Air uses a 10-second remote subscription lease. Refresh is delegated
+      // to the native transport integration in the next stage.
+      this.publishConnection({ state: "connected", device: this.adapter.descriptor, host: options.host, port, lastSeenAt: Date.now() });
+    } catch (error) {
+      this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
+      await this.transport.close().catch(() => undefined);
+      this.publishConnection({ state: "error", device: this.adapter.descriptor, host: options.host, port, lastError: error instanceof Error ? error.message : String(error) });
+      throw error;
+    }
+  }
+
+  async sendControl(control: ControlValue): Promise<void> {
+    if (!this.transport.isOpen || this.snapshot.state !== "connected") throw new Error("Mixer is not connected.");
+    for (const message of this.adapter.encodeControl(control)) await this.transport.send(encodeOscMessage(message));
+  }
+
+  async disconnect(): Promise<void> {
+    this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
+    await this.transport.close();
+    this.publishConnection({ state: "disconnected" });
+  }
+
+  private handlePacket(packet: Uint8Array): void {
+    let message;
+    try { message = decodeOscMessage(packet); } catch { return; }
+    const now = Date.now();
+    if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
+      this.publishConnection({ ...this.snapshot, state: "connected", lastSeenAt: now });
+      return;
+    }
+    const decoded = this.adapter.decodeMessage(message);
+    if (!decoded) return;
+    const key = `${decoded.channel}:${decoded.control}`;
+    this.mixerState = { deviceId: this.adapter.descriptor.id, updatedAt: now, values: { ...this.mixerState.values, [key]: decoded.value } };
+    this.publishState();
+    this.publishConnection({ ...this.snapshot, lastSeenAt: now });
+  }
+}
