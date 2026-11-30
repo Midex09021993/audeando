@@ -14,7 +14,7 @@ export const XR12_DESCRIPTOR = {
 
 const isUsbReturn = (id: string) => id === "usb:17" || id === "usb:return";
 const channelNumber = (id: string) => {
-  const match = id.match(/^(?:input:)?(\\d{1,2})$/);
+  const match = id.match(/^(?:input:)?(\d{1,2})$/);
   if (!match) throw new Error(`Invalid XR12 channel id: ${id}`);
   const number = Number(match[1]);
   if (number < 1 || number > 12) throw new Error("XR12 input channel must be 1–12");
@@ -58,8 +58,8 @@ export class XR12Adapter implements DeviceAdapter {
   }
 
   decodeMessage(message: OscMessage): ControlValue | null {
-    const usbMatch = message.address.match(/^\\/rtn\\/aux\\/mix\\/(fader|on|pan)$/);
-    const channelMatch = message.address.match(/^\\/ch\\/(\\d{2})\\/(?:mix\\/(fader|on|pan)|solo)$/);
+    const usbMatch = message.address.match(/^\/rtn\/aux\/mix\/(fader|on|pan)$/);
+    const channelMatch = message.address.match(/^\/ch\/(\d{2})\/(?:mix\/(fader|on|pan)|solo)$/);
     const match = usbMatch ?? channelMatch;
     if (!match || !message.args.length) return null;
 
