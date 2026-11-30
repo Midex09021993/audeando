@@ -213,7 +213,7 @@ const ControllerDemo = () => {
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
       )}
 
-      <OscDiagnosticPanel open={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} session={realSession} connection={connectionMode === "real" ? connection : realSession.connection} />
+      <OscDiagnosticPanel open={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} session={realSession} connection={realSession.connection} />
       <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} snapshot={connection} nativeAvailable={nativeAvailable} bridgeUrl={bridgeUrl} onBridgeUrlChange={setBridgeUrl} onConnect={connectRealMixer} onDisconnect={disconnectMixer} />
 
       {showDetail && (
