@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, AudioLines, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Xr12UsbPlayer from "@/components/Xr12UsbPlayer";
 
@@ -60,9 +60,9 @@ export default function DelgadoRecords() {
 
   return <main className="min-h-[100dvh] bg-[#f5f5f7] text-[#1d1d1f] overflow-x-hidden">
     <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_50%_0%,rgba(201,157,75,0.10),transparent_55%)]"/>
-    <header className="relative flex items-center justify-between px-5 md:px-10 py-5 border-b border-[#d2d2d7]">
+    <header className="relative flex items-center justify-between px-3 sm:px-5 md:px-10 py-4 sm:py-5 border-b border-[#d2d2d7] gap-2">
       <button onClick={() => navigate("/browse")} className="flex items-center gap-2 text-[#6e6e73] hover:text-[#1d1d1f] text-sm"><ArrowLeft size={17}/> Volver a AUDEANDO</button>
-      <div className="text-center"><div className="text-[11px] tracking-[0.36em] font-semibold text-[#d4b16b]">DELGADO RECORDS</div><div className="text-[9px] tracking-[0.25em] text-[#86868b] mt-1">AUDIO CONTROL STATION</div></div>
+      <div className="hidden sm:flex items-center rounded-full border border-[#d2d2d7] bg-white p-0.5"><button onClick={() => navigate("/browse")} className="rounded-full px-3 py-1.5 text-[10px] text-[#6e6e73] hover:bg-[#f5f5f7] transition"><AudioLines size={12} className="inline mr-1.5"/>AUDEANDO</button><button className="rounded-full px-3 py-1.5 text-[10px] font-medium bg-[#f5f5f7] text-[#1d1d1f]">DELGADO RECORDS</button></div><button onClick={() => navigate("/browse")} className="sm:hidden p-2 rounded-lg text-[#6e6e73] hover:bg-[#f5f5f7]" aria-label="Abrir AUDEANDO"><AudioLines size={16}/></button><div className="text-center min-w-0"><div className="text-[11px] tracking-[0.36em] font-semibold text-[#d4b16b]">DELGADO RECORDS</div><div className="text-[9px] tracking-[0.25em] text-[#86868b] mt-1">AUDIO CONTROL STATION</div></div>
       <div className="flex items-center gap-2 text-[10px] tracking-wider text-[#6e6e73]"><span className="w-2 h-2 rounded-full bg-emerald-400"/> PC READY</div>
     </header>
     <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-7">
