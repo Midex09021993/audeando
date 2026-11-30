@@ -19,6 +19,9 @@ export default function Xr12UsbPlayer() {
   const [tapeState, setTapeState] = useState<number | null>(null);
   const [tapeFile, setTapeFile] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [usbLevel, setUsbLevel] = useState(72);
+  const [usbMuted, setUsbMuted] = useState(false);
+  const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
   const connected = connection.state === "connected";
 
@@ -36,6 +39,9 @@ export default function Xr12UsbPlayer() {
       send("/-stat/tape/state"),
       send("/-stat/tape/file"),
       send("/-stat/tape/etime"),
+      send("/ch/17/mix/fader"),
+      send("/ch/17/mix/on"),
+      send("/ch/17/mix/pan"),
     ]).catch(e => setError(e instanceof Error ? e.message : "No se pudo consultar la XR12."));
   }, [session, send]);
 
@@ -73,6 +79,9 @@ export default function Xr12UsbPlayer() {
     } else if (message.address === "/-stat/tape/state") setTapeState(Number(value));
     else if (message.address === "/-stat/tape/file") setTapeFile(String(value ?? ""));
     else if (message.address === "/-stat/tape/etime") setElapsed(Number(value));
+    else if (message.address === "/ch/17/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
+    else if (message.address === "/ch/17/mix/on") setUsbMuted(Number(value) === 0);
+    else if (message.address === "/ch/17/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
   }, [loadEntries]);
 
   useEffect(() => {
@@ -109,6 +118,10 @@ export default function Xr12UsbPlayer() {
     try { await send("/-stat/usb/path", [parentPath]); await send("/-stat/usb/count"); }
     catch (e) { setError(e instanceof Error ? e.message : "No se pudo navegar."); }
   };
+  const updateUsbControl = async (control: "fader" | "mute" | "pan", value: number | boolean) => {
+    try { await session.sendControl({ channel: "usb:17", control, value: control === "fader" ? Number(value) / 100 : control === "pan" ? Number(value) / 100 : value }); }
+    catch (e) { setError(e instanceof Error ? e.message : "Control USB no disponible"); }
+  };
   const control = async (state: number) => {
     try { await send("/-stat/tape/state", [state]); }
     catch (e) { setError(e instanceof Error ? e.message : "Control no disponible"); }
@@ -130,7 +143,7 @@ export default function Xr12UsbPlayer() {
       <div className="max-h-56 overflow-auto divide-y rounded-xl border">
         {fileEntries.length===0?<p className="p-4 text-center text-xs text-[#86868b]">Consultando archivos… o carpeta vacía.</p>:fileEntries.map(entry=><button key={entry.index} onClick={()=>void openEntry(entry)} className={`w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-[#f5f5f7] ${selected===entry.index?"bg-[#b99a55]/10":""}`}><span className="text-[#9b7837]">{entry.folder?<Folder size={17}/>:<Music2 size={17}/>}</span><span className="flex-1 text-sm truncate">{entry.name}</span><span className="text-xs text-[#86868b]">{entry.folder?"Abrir":"Reproducir"}</span></button>)}
       </div>
-      <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2"><SkipBack size={18}/></button><button onClick={()=>void control(tapeState===2?1:2)} className="rounded-full bg-[#b99a55] text-white p-3">{tapeState===2?<Pause size={20}/>:<Play size={20}/>}</button><button onClick={()=>void skip(1)} className="p-2"><SkipForward size={18}/></button></div>
+      <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2"><SkipBack size={18}/></button><button onClick={()=>void control(tapeState===2?1:2)} className="rounded-full bg-[#b99a55] text-white p-3">{tapeState===2?<Pause size={20}/>:<Play size={20}/>}</button><button onClick={()=>void skip(1)} className="p-2"><SkipForward size={18}/></button></div><div className="rounded-xl border border-[#d2d2d7] p-3 space-y-3"><div className="flex items-center justify-between text-xs"><span className="font-medium">XR12 · USB Stereo Return 17/18</span><button onClick={()=>{const next=!usbMuted;setUsbMuted(next);void updateUsbControl("mute",next);}} className={usbMuted?"rounded bg-red-500 text-white px-2 py-1":"rounded border px-2 py-1"}>{usbMuted?"MUTED":"MUTE"}</button></div><label className="block text-xs text-[#6e6e73">Nivel USB · {usbLevel}%<input type="range" min="0" max="100" value={usbLevel} onChange={e=>{const v=Number(e.target.value);setUsbLevel(v);void updateUsbControl("fader",v);}} className="w-full accent-[#b99a55]"/></label><label className="block text-xs text-[#6e6e73">Balance L/R · {usbBalance}%<input type="range" min="0" max="100" value={usbBalance} onChange={e=>{const v=Number(e.target.value);setUsbBalance(v);void updateUsbControl("pan",v);}} className="w-full accent-[#b99a55]"/></label><p className="text-[10px] text-[#86868b]">Control OSC del retorno USB XR12 · validación física pendiente.</p></div>
       <div className="text-xs text-[#6e6e73] text-center">Estado: {statusLabels[tapeState ?? 0] || "Desconocido"} · {tapeFile || "Sin pista"} · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</div>
     </div>}
     {connected && mounted===false && <p className="text-xs text-[#6e6e73]">Inserta una memoria USB compatible y pulsa Actualizar biblioteca.</p>}
