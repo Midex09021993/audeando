@@ -164,10 +164,14 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         // Don't mark the row selected until the XR12 reports the requested file.
         pendingSelectionRef.current = { index: entry.index, name: entry.name };
         setSelectingIndex(entry.index);
-        setCommandStatus(`Seleccionando y preparando reproducción · ${entry.name}`);
+        setCommandStatus(`Deteniendo pista actual antes de seleccionar · ${entry.name}`);
+        // XR12 recorder track selection is most reliable while stopped.
+        // Stop first, allow the console to settle, then select/execute the USB entry.
+        await send("/-stat/tape/state", [0]);
+        await new Promise(resolve => window.setTimeout(resolve, 350));
+        setCommandStatus(`Seleccionando pista USB · ${entry.name}`);
         await send("/-action/recselect", [entry.index]);
-        // recselect is the selection/play action. Do not send a second Play command:
-        // it can race the XR12's file selection and leave the previous file active.
+        // recselect selects and executes the requested record; do not send a duplicate Play.
         for (let attempt = 0; attempt < 5; attempt++) {
           await new Promise(resolve => window.setTimeout(resolve, 250));
           await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime")]);
