@@ -25,15 +25,17 @@ export class MR18Adapter implements DeviceAdapter {
       case "mute": return [{address:`${root}/on`,args:[control.value === true ? 1 : 0]}];
       case "solo": return [{address:`/ch/${ch}/solo`,args:[control.value === true ? 1 : 0]}];
       case "pan": if(typeof control.value!=="number") throw new Error("Pan value must be numeric"); return [{address:`${root}/pan`,args:[Math.max(0,Math.min(1,control.value))]}];
-      case "gain": if(typeof control.value!=="number") throw new Error("Gain must be numeric"); return [{address:`/ch/${ch}/preamp/gain`,args:[control.value]}];
-      case "phantom": return [{address:`/ch/${ch}/preamp/phantom`,args:[control.value===true ? 1 : 0]}];
+      case "gain": if(typeof control.value!=="number") throw new Error("Gain must be numeric"); return [{address:`/headamp/${ch}/gain`,args:[control.value]}];
+      case "phantom": return [{address:`/headamp/${ch}/phantom`,args:[control.value===true ? 1 : 0]}];
       default: throw new Error(`MR18 adapter: control not mapped yet (${control.control})`);
     }
   }
   decodeMessage(message: OscMessage): ControlValue | null {
     const match = message.address.match(/^\/ch\/(\d{2})\/mix\/(fader|on|pan)$/);
     if (!match || message.args.length===0) return null;
-    const control = match[2]==="on" ? "mute" : match[2] as "fader"|"pan";
-    return {channel:`input:${Number(match[1])}`,control,value:message.args[0]};
+    const control = match[2] === "on" ? "mute" : match[2] as "fader" | "pan";
+    const raw = message.args[0];
+    const value = control === "mute" ? raw === 0 || raw === false : raw;
+    return { channel: `input:${Number(match[1])}`, control, value };
   }
 }
