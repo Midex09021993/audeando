@@ -16,7 +16,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [entries, setEntries] = useState<UsbEntry[]>([]);
   const [path, setPath] = useState("");
   const [count, setCount] = useState<number | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => getUsbPlaybackSnapshot().selectedIndex);
   const [tapeState, setTapeState] = useState<number | null>(() => getUsbPlaybackSnapshot().state);
   const [tapeFile, setTapeFile] = useState(() => getUsbPlaybackSnapshot().file);
   const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);
@@ -121,7 +121,10 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       } else {
         await send("/-action/recselect", [entry.index]);
         setSelected(entry.index);
+        publishUsbPlayback({ selectedIndex: entry.index });
         setCommandStatus(`Selección/ejecución enviada (${entry.index}) · consultando confirmación…`);
+        // Give the XR12 time to activate the selected USB file before querying its state.
+        await new Promise(resolve => window.setTimeout(resolve, 180));
         await Promise.all([
           send("/-stat/tape/state"),
           send("/-stat/tape/file"),
