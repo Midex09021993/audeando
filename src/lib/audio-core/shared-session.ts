@@ -10,15 +10,16 @@ let sharedSession: AudioDeviceSession | null = null;
 let sharedBridgeUrl = DEFAULT_BRIDGE;
 
 export function getSharedMixerSession(bridgeUrl = sharedBridgeUrl): AudioDeviceSession {
+  const requestedBridgeUrl = bridgeUrl?.trim() || DEFAULT_BRIDGE;
   if (sharedSession) {
-    if (sharedSession.connection.state !== "connected" && sharedSession.connection.state !== "connecting" && bridgeUrl !== sharedBridgeUrl) {
-      void sharedSession.disconnect();
+    if (sharedSession.connection.state === "connected" || sharedSession.connection.state === "connecting") return sharedSession;
+    if (requestedBridgeUrl !== sharedBridgeUrl) {
       sharedSession = null;
     } else {
       return sharedSession;
     }
   }
-  sharedBridgeUrl = bridgeUrl || DEFAULT_BRIDGE;
+  sharedBridgeUrl = requestedBridgeUrl;
   const native = getNativeUdpBridge();
   const transport = native ? new NativeBridgeDatagramTransport(native) : new WindowsBridgeDatagramTransport(sharedBridgeUrl);
   sharedSession = new AudioDeviceSession(new XR12Adapter(), transport);
