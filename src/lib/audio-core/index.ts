@@ -5,3 +5,4 @@ export * from "./osc/codec";
 export * from "./osc/transport";
 
 export * from "./session";
+export * from "./osc/native-bridge-transport";
