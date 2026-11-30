@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ConnectionSetupPanel from "@/components/ConnectionSetupPanel";
+import ConnectionSetupPanel from "@/components/ConnectionSetupPanel";\nimport OscDiagnosticPanel from "@/components/OscDiagnosticPanel";
 import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, getNativeUdpBridge, getSharedMixerSession, disconnectSharedMixer } from "@/lib/audio-core";
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
@@ -33,7 +33,7 @@ const ControllerDemo = () => {
   const [master, setMaster] = useState(76);
   const [masterMute, setMasterMute] = useState(false);
   const [scene, setScene] = useState("Escena 01 · Prueba");
-  const [connectionPanel, setConnectionPanel] = useState(false);
+  const [connectionPanel, setConnectionPanel] = useState(false);\n  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [bridgeUrl, setBridgeUrl] = useState(() => {
     const defaultUrl = "ws://127.0.0.1:8765";
     if (typeof window === "undefined") return defaultUrl;
@@ -123,7 +123,7 @@ const ControllerDemo = () => {
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <button onClick={() => void toggleSimulator()} className={`flex items-center gap-2 border rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] transition-colors ${connected ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-[#d2a64f]/25 text-[#d9b96f] bg-[#d2a64f]/[0.06] hover:bg-[#d2a64f]/[0.12]"}`} aria-label="Conectar o desconectar simulador"><span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`}/><span className="hidden sm:inline">{connected ? (connectionMode === "real" ? "MIXER REAL CONECTADO" : "SIMULADOR CONECTADO") : connection.state === "connecting" ? "CONECTANDO…" : connection.state === "error" ? (connectionMode === "real" ? "ERROR MIXER" : "ERROR SIMULADOR") : "SIMULACIÓN · NO CONECTADO"}</span><span className="sm:hidden">{connected ? (connectionMode === "real" ? "MIXER ON" : "SIM ON") : "SIM OFF"}</span><Wifi size={13}/></button><button onClick={() => setConnectionPanel(true)} className="p-2 rounded hover:bg-white/5 text-white/45" aria-label="Información de conexión"><Settings2 size={17}/></button>
+          <button onClick={() => void toggleSimulator()} className={`flex items-center gap-2 border rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] transition-colors ${connected ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-[#d2a64f]/25 text-[#d9b96f] bg-[#d2a64f]/[0.06] hover:bg-[#d2a64f]/[0.12]"}`} aria-label="Conectar o desconectar simulador"><span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`}/><span className="hidden sm:inline">{connected ? (connectionMode === "real" ? "MIXER REAL CONECTADO" : "SIMULADOR CONECTADO") : connection.state === "connecting" ? "CONECTANDO…" : connection.state === "error" ? (connectionMode === "real" ? "ERROR MIXER" : "ERROR SIMULADOR") : "SIMULACIÓN · NO CONECTADO"}</span><span className="sm:hidden">{connected ? (connectionMode === "real" ? "MIXER ON" : "SIM ON") : "SIM OFF"}</span><Wifi size={13}/></button><button onClick={() => setDiagnosticsOpen(true)} className="p-2 rounded hover:bg-white/5 text-[#d2a64f]/80" aria-label="Diagnóstico OSC" title="Diagnóstico OSC"><Activity size={17}/></button><button onClick={() => setConnectionPanel(true)} className="p-2 rounded hover:bg-white/5 text-white/45" aria-label="Información de conexión"><Settings2 size={17}/></button>
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Más opciones"><MoreHorizontal size={18}/></button>
@@ -211,7 +211,7 @@ const ControllerDemo = () => {
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
       )}
 
-      <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} snapshot={connection} nativeAvailable={nativeAvailable} bridgeUrl={bridgeUrl} onBridgeUrlChange={setBridgeUrl} onConnect={connectRealMixer} onDisconnect={disconnectMixer} />
+      <OscDiagnosticPanel open={diagnosticsOpen} onClose={() => setDiagnosticsOpen(false)} session={realSession} connection={connectionMode === "real" ? connection : realSession.connection} />\n      <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} snapshot={connection} nativeAvailable={nativeAvailable} bridgeUrl={bridgeUrl} onBridgeUrlChange={setBridgeUrl} onConnect={connectRealMixer} onDisconnect={disconnectMixer} />
 
       {showDetail && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={()=>setShowDetail(false)}>
