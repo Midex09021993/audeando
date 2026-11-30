@@ -5,7 +5,7 @@ import type { ConnectionSnapshot, OscDiagnosticEntry } from "@/lib/audio-core/ty
 
 type Props = { open: boolean; onClose: () => void; onOpenConnection: () => void; session: AudioDeviceSession; connection?: ConnectionSnapshot };
 
-const time = (value: number) => new Date(value).toLocaleTimeString([], { hour12: false, minute: "2-digit", second: "2-digit", fractionalSecondDigits: 3 });
+const time = (value: number) => { const date = new Date(value); return `${date.toLocaleTimeString([], { hour12: false, minute: "2-digit", second: "2-digit" })}.${String(date.getMilliseconds()).padStart(3, "0")}`; };
 const formatEndpoint = (connection: ConnectionSnapshot, savedHost = "") => `${connection.host?.trim() || savedHost || "Destino sin configurar"}:${connection.port ?? 10024}`;
 const stateLabel: Record<ConnectionSnapshot["state"], string> = { connected: "Conectada", connecting: "Conectando", reconnecting: "Reconectando", disconnected: "Desconectada", error: "Error de conexión" };
 
