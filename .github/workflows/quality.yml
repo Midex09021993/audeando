@@ -35,3 +35,21 @@ jobs:
       - name: Production build
         if: always()
         run: npm run build
+
+  native-ipad:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install web dependencies
+        run: npm install
+      - name: Prepare local iPad web bundle
+        run: bash native/ipad/prepare-web.sh
+      - name: Build iPad app for Simulator
+        run: xcodebuild -project native/ipad/AudeandoiPad.xcodeproj -scheme AudeandoiPad -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
