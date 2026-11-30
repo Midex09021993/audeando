@@ -50,8 +50,8 @@ const ControllerDemo = () => {
     window.localStorage.setItem("audeando.windowsBridge.url", defaultUrl);
     return defaultUrl;
   });
-  const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
-  const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
+  const [connectionMode, setConnectionMode] = useState<"simulator" | "real">(() => getSharedMixerSession(bridgeUrl).connection.state === "connected" ? "real" : "simulator");
+  const [connection, setConnection] = useState<ConnectionSnapshot>(() => getSharedMixerSession(bridgeUrl).connection);
   const [mixerState, setMixerState] = useState<MixerState>({ updatedAt: 0, values: {} });
   const simulator = useMemo(() => new MR18SimulatorTransport(), []);
   const simulatorSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), simulator), [simulator]);
