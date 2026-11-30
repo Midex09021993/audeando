@@ -9,6 +9,13 @@ describe("OSC codec", () => {
     expect(decoded.args[1]).toBe("test");
     expect(decoded.args[2]).toBe(1);
   });
+  it("encodes USB recorder action arguments as OSC integers", () => {
+    const encoded = encodeOscMessage({ address: "/-action/recselect", args: [1] });
+    const decoded = decodeOscMessage(encoded);
+    expect(decoded.args).toEqual([1]);
+    const typeTagOffset = new TextEncoder().encode("/-action/recselect\\0").length;
+    expect(new TextDecoder().decode(encoded.slice(typeTagOffset, typeTagOffset + 4))).toBe(",i\\0");
+  });
   it("decodes OSC true/false without payload", () => {
     expect(decodeOscMessage(encodeOscMessage({address:"/mute",args:[false]})).args).toEqual([0]);
   });
