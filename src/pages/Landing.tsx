@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music } from "lucide-react";
+import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music, Disc3 } from "lucide-react";
 import VinylRecord from "@/components/VinylRecord";
 import YouTubePlayer from "@/components/YouTubePlayer";
 import ExplicitBadge from "@/components/ExplicitBadge";
@@ -103,9 +103,14 @@ const Landing = () => {
 
       {/* Header */}
       <header className="px-4 sm:px-8 py-4 sm:py-6 border-b border-border flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <span className="font-label text-muted-foreground text-sm sm:text-base">AUDEANDO</span>
-          <span className="text-xs sm:text-sm text-muted-foreground border border-border px-2 sm:px-3 py-2">Modo de prueba</span>
+          <span className="hidden sm:inline text-xs sm:text-sm text-muted-foreground border border-border px-2 sm:px-3 py-2">Modo de prueba</span>
+          <button onClick={() => navigate("/records")} className="flex items-center gap-2 rounded-lg border border-[#c6a15b]/35 bg-[#c6a15b]/[0.07] px-2.5 sm:px-3 py-2 text-[#9b783b] hover:bg-[#c6a15b]/[0.14] transition-colors" aria-label="Entrar a Delgado Records Audio Control Station">
+            <Disc3 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[10px] sm:text-xs font-semibold tracking-[0.08em] whitespace-nowrap">DELGADO RECORDS</span>
+            <span className="hidden lg:inline text-[9px] text-muted-foreground tracking-wider">AUDIO CONTROL STATION</span>
+          </button>
         </div>
         
         {/* Mini player in header */}
@@ -321,6 +326,13 @@ const Landing = () => {
               className="btn-outline w-full justify-center"
             >
               Entrar a AUDEANDO
+            </button>
+            <button
+              onClick={() => navigate("/records")}
+              className="w-full flex items-center justify-center gap-2 rounded-md border border-[#c6a15b]/40 bg-[#c6a15b]/[0.08] px-4 py-3 text-sm font-medium tracking-wide text-[#9b783b] hover:bg-[#c6a15b]/[0.15] transition-colors"
+            >
+              <Disc3 className="w-4 h-4" />
+              DELGADO RECORDS · AUDIO CONTROL STATION
             </button>
           </div>
         </div>
