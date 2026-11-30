@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import PageTransition from "./PageTransition";
 import Landing from "@/pages/Landing";
+import DelgadoRecords from "@/pages/DelgadoRecords";
 import ControllerDemo from "@/pages/ControllerDemo";
 import ControllerErrorBoundary from "./ControllerErrorBoundary";
 import AllRooms from "@/pages/AllRooms";
