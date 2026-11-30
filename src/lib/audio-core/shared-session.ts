@@ -6,6 +6,40 @@ import { getNativeUdpBridge } from "./osc/native-runtime";
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 
 const DEFAULT_BRIDGE = "ws://127.0.0.1:8765";
+
+export type UsbPlaybackSnapshot = { state: number | null; file: string; elapsed: number; updatedAt: number };
+const USB_PLAYBACK_KEY = "audeando.xr12.usbPlayback";
+const usbPlaybackListeners = new Set<(snapshot: UsbPlaybackSnapshot) => void>();
+const initialUsbPlayback: UsbPlaybackSnapshot = { state: null, file: "", elapsed: 0, updatedAt: 0 };
+
+function readUsbPlayback(): UsbPlaybackSnapshot {
+  if (typeof window === "undefined") return initialUsbPlayback;
+  try {
+    const stored = window.localStorage.getItem(USB_PLAYBACK_KEY);
+    if (!stored) return initialUsbPlayback;
+    const parsed = JSON.parse(stored) as Partial<UsbPlaybackSnapshot>;
+    return { ...initialUsbPlayback, ...parsed };
+  } catch { return initialUsbPlayback; }
+}
+
+let usbPlaybackSnapshot = readUsbPlayback();
+
+export function getUsbPlaybackSnapshot(): UsbPlaybackSnapshot { return usbPlaybackSnapshot; }
+
+export function subscribeUsbPlayback(listener: (snapshot: UsbPlaybackSnapshot) => void): () => void {
+  usbPlaybackListeners.add(listener);
+  listener(usbPlaybackSnapshot);
+  return () => usbPlaybackListeners.delete(listener);
+}
+
+export function publishUsbPlayback(update: Partial<UsbPlaybackSnapshot>): void {
+  usbPlaybackSnapshot = { ...usbPlaybackSnapshot, ...update, updatedAt: Date.now() };
+  if (typeof window !== "undefined") {
+    try { window.localStorage.setItem(USB_PLAYBACK_KEY, JSON.stringify(usbPlaybackSnapshot)); } catch { /* storage may be unavailable */ }
+  }
+  usbPlaybackListeners.forEach(listener => listener(usbPlaybackSnapshot));
+}
+
 let sharedSession: AudioDeviceSession | null = null;
 let sharedBridgeUrl = DEFAULT_BRIDGE;
 
