@@ -3,13 +3,13 @@ import { Activity, ArrowDownLeft, ArrowUpRight, Clock3, Copy, Trash2, Wifi, X } 
 import type { AudioDeviceSession } from "@/lib/audio-core/session";
 import type { ConnectionSnapshot, OscDiagnosticEntry } from "@/lib/audio-core/types";
 
-type Props = { open: boolean; onClose: () => void; session: AudioDeviceSession; connection: ConnectionSnapshot };
+type Props = { open: boolean; onClose: () => void; onOpenConnection: () => void; session: AudioDeviceSession; connection?: ConnectionSnapshot };
 
 const time = (value: number) => new Date(value).toLocaleTimeString([], { hour12: false, minute: "2-digit", second: "2-digit", fractionalSecondDigits: 3 });
-const formatEndpoint = (connection: ConnectionSnapshot) => `${connection.host?.trim() || "Destino sin configurar"}:${connection.port ?? 10024}`;
+const formatEndpoint = (connection: ConnectionSnapshot, savedHost = "") => `${connection.host?.trim() || savedHost || "Destino sin configurar"}:${connection.port ?? 10024}`;
 const stateLabel: Record<ConnectionSnapshot["state"], string> = { connected: "Conectada", connecting: "Conectando", reconnecting: "Reconectando", disconnected: "Desconectada", error: "Error de conexión" };
 
-export default function OscDiagnosticPanel({ open, onClose, session, connection }: Props) {
+export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, session, connection: fallbackConnection }: Props) {\n  const [liveConnection, setLiveConnection] = useState<ConnectionSnapshot>(() => session.connection);\n  const [savedHost, setSavedHost] = useState(() => typeof window === "undefined" ? "" : window.localStorage.getItem("audeando.mr18.ip") || "");\n  useEffect(() => session.onConnection(setLiveConnection), [session]);\n  useEffect(() => { if (open && typeof window !== "undefined") setSavedHost(window.localStorage.getItem("audeando.mr18.ip") || ""); }, [open]);\n  const connection = liveConnection.state !== "disconnected" || !fallbackConnection ? liveConnection : fallbackConnection;
   const [entries, setEntries] = useState<OscDiagnosticEntry[]>([]);
   const [latency, setLatency] = useState<number | null>(null);
   const [pinging, setPinging] = useState(false);
@@ -52,13 +52,13 @@ export default function OscDiagnosticPanel({ open, onClose, session, connection 
       </header>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-b border-white/10">
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Estado</div><div className={connection.state==="connected"?"text-emerald-300":connection.state==="connecting"||connection.state==="reconnecting"?"text-amber-300":"text-red-300"}><Wifi size={13} className="inline mr-1.5"/>{stateLabel[connection.state]}</div></div>
-        <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Destino</div><div className="text-xs font-mono text-white/80 truncate" title={formatEndpoint(connection)}>{formatEndpoint(connection)}</div></div>
+        <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Destino</div><div className="text-xs font-mono text-white/80 truncate" title={formatEndpoint(connection, savedHost)}>{formatEndpoint(connection, savedHost)}</div></div>
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Latencia de respuesta</div><div className="text-sm text-[#d2a64f]">{latency === null ? "—" : `${latency} ms`}</div></div>
         <div className="rounded-lg bg-[#222629] p-3"><div className="text-[10px] text-white/40 mb-1">Mensajes registrados</div><div className="text-sm text-white/80">{entries.length} <span className="text-white/35">(máx. 150)</span></div></div>
       </div>
       {(connection.lastError || probeError) && <div className="mx-3 mt-3 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-xs text-red-200">{probeError || connection.lastError}</div>}
       <div className="flex flex-wrap gap-2 px-3 py-3 border-b border-white/10">
-        <button onClick={()=>void probe()} disabled={connection.state!=="connected"||pinging} className="rounded-lg bg-[#d2a64f] px-3 py-2 text-xs font-semibold text-[#171717] disabled:opacity-40"><Clock3 size={13} className="inline mr-1.5"/>{pinging?"Esperando respuesta…":"Probar respuesta OSC (/info)"}</button>
+        <button onClick={()=>connection.state==="connected" ? void probe() : onOpenConnection()} disabled={pinging} className="rounded-lg bg-[#d2a64f] px-3 py-2 text-xs font-semibold text-[#171717] disabled:opacity-40"><Clock3 size={13} className="inline mr-1.5"/>{pinging?"Esperando respuesta…":connection.state==="connected"?"Probar respuesta OSC (/info)":"Conectar XR12"}</button>
         <button onClick={()=>setEntries([])} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Trash2 size={13} className="inline mr-1.5"/>Limpiar registro</button>
         <button onClick={()=>void copyLog()} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Copy size={13} className="inline mr-1.5"/>Copiar log</button>
         <span className="ml-auto self-center text-[10px] text-white/30">TX = enviado · RX = recibido</span>
