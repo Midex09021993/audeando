@@ -13,13 +13,12 @@ native/ipad/prepare-web.sh
 
 The generated `native/ipad/web` directory is ignored by Git. Add it to Xcode as a folder reference (blue folder), include it in the app target's Copy Bundle Resources, and keep the folder name `web`.
 
-## Create the Xcode app (one-time)
-1. In Xcode, create an iOS App project named `AudeandoiPad`, SwiftUI interface, Swift language.
-2. Add `AudeandoiPadApp.swift`, `AudeandoWebView.swift`, and `AudeandoUDPBridge.swift` to the app target. Replace the generated app entry with the supplied entry.
-3. Add the local-network permission description from `Info.plist` to the app target's Info settings / plist.
-4. Set deployment target to iOS 16.4 or newer (the web view enables Web Inspector for development).
-5. Add the prepared `web` folder to Copy Bundle Resources.
-6. Choose the iPad, select a development team for signing, and build/run.
+## Open and build the native iPad app
+1. Run the preparation script above so `native/ipad/web` exists.
+2. Open `native/ipad/AudeandoiPad.xcodeproj` in Xcode.
+3. Select the `AudeandoiPad` target and a connected iPad.
+4. Set your Apple development team under Signing & Capabilities; the bundle ID is `com.delgadorecords.audeando`.
+5. Verify `web` is included in Copy Bundle Resources, then build/run. The project targets iPadOS 16.4+.
 
 ## Connect the MR18
 - iPad and MR18 must share the same Wi-Fi network.
