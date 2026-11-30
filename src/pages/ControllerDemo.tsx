@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ConnectionSetupPanel from "@/components/ConnectionSetupPanel";
-import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, NativeBridgeDatagramTransport, WindowsBridgeDatagramTransport, getNativeUdpBridge } from "@/lib/audio-core";
+import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, getNativeUdpBridge, getSharedMixerSession, disconnectSharedMixer } from "@/lib/audio-core";
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
@@ -65,7 +65,7 @@ const ControllerDemo = () => {
   useEffect(() => {
     const offConnection = session.onConnection(setConnection);
     const offState = session.onState(setMixerState);
-    return () => { offConnection(); offState(); void session.disconnect(); };
+    return () => { offConnection(); offState(); if (session === simulatorSession) void session.disconnect(); };
   }, [session]);
   useEffect(() => {
     if (connection.state !== "connected") return;
@@ -93,7 +93,7 @@ const ControllerDemo = () => {
     await simulatorSession.disconnect();
     await realSession.connect({ host, port, timeoutMs: 3500, reconnect: true });
   };
-  const disconnectMixer = async () => { await session.disconnect(); };
+  const disconnectMixer = async () => { if (connectionMode === "real") await disconnectSharedMixer(); else await simulatorSession.disconnect(); };
   const visibleChannels = useMemo(() => {
     if (layer === "1–8") return channels.slice(0, 8);
     if (layer === "9–16") return channels.slice(8, 16);
