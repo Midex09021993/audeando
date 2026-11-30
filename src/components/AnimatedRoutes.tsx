@@ -2,7 +2,7 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import PageTransition from "./PageTransition";
 import Landing from "@/pages/Landing";
-import Browse from "@/pages/Browse";
+import ControllerDemo from "@/pages/ControllerDemo";
 import AllRooms from "@/pages/AllRooms";
 import MyRooms from "@/pages/MyRooms";
 import Playlists from "@/pages/Playlists";
@@ -31,7 +31,7 @@ const AnimatedRoutes = () => {
           path="/browse"
           element={
             <PageTransition>
-              <Browse />
+              <ControllerDemo />
             </PageTransition>
           }
         />
