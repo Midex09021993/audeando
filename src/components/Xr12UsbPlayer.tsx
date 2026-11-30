@@ -24,7 +24,8 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
-  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");\n  const pendingSelectionRef = useRef<{ index: number; name: string } | null>(null);
+  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
+  const pendingSelectionRef = useRef<{ index: number; name: string } | null>(null);
   const [diagnostics, setDiagnostics] = useState<OscDiagnosticEntry[]>([]);
   const listingKeyRef = useRef("");
   const currentPathRef = useRef("");
