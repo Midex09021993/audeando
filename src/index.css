@@ -1,0 +1,353 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* 
+  Editorial Index Design System
+  Inspired by: Luxury print catalogs, museum guides, cocktail menus
+  Visual Philosophy: Print-first, static, object-focused, precision over emotion
+*/
+
+@layer base {
+  :root {
+    /* Are.na-inspired muted palette */
+    --background: 60 5% 92%;            /* warm off-white */
+    --background-secondary: 60 4% 96%;
+    --foreground: 40 5% 12%;            /* warm dark brown-black */
+
+    /* Text hierarchy */
+    --text-primary: 40 5% 12%;
+    --text-secondary: 40 4% 35%;
+    --text-muted: 40 3% 50%;
+
+    /* Card surfaces */
+    --card: 60 5% 95%;
+    --card-foreground: 40 5% 12%;
+
+    /* Popover */
+    --popover: 60 5% 95%;
+    --popover-foreground: 40 5% 12%;
+
+    /* Primary - muted olive/sage accent */
+    --primary: 75 15% 40%;
+    --primary-foreground: 60 5% 95%;
+
+    /* Secondary - warm taupe */
+    --secondary: 30 8% 45%;
+    --secondary-foreground: 60 5% 95%;
+
+    /* Muted */
+    --muted: 50 5% 88%;
+    --muted-foreground: 40 4% 45%;
+
+    /* Accent */
+    --accent: 75 15% 40%;
+    --accent-foreground: 40 5% 12%;
+
+    /* Destructive */
+    --destructive: 0 45% 40%;
+    --destructive-foreground: 60 5% 95%;
+
+    /* Borders - warm gray */
+    --border: 40 5% 80%;
+    --border-subtle: 40 4% 85%;
+    --input: 40 5% 80%;
+    --ring: 75 15% 40%;
+
+    --radius: 0.125rem;
+
+    /* Sidebar */
+    --sidebar-background: 60 5% 95%;
+    --sidebar-foreground: 40 5% 12%;
+    --sidebar-primary: 75 15% 40%;
+    --sidebar-primary-foreground: 60 5% 95%;
+    --sidebar-accent: 50 5% 90%;
+    --sidebar-accent-foreground: 40 5% 12%;
+    --sidebar-border: 40 5% 80%;
+    --sidebar-ring: 75 15% 40%;
+  }
+
+  .dark {
+    /* Dark mode - warm charcoal */
+    --background: 30 8% 8%;
+    --background-secondary: 30 6% 12%;
+    --foreground: 45 10% 85%;
+
+    --text-primary: 45 10% 85%;
+    --text-secondary: 40 6% 60%;
+    --text-muted: 40 4% 45%;
+
+    --card: 30 6% 12%;
+    --card-foreground: 45 10% 85%;
+
+    --popover: 30 6% 12%;
+    --popover-foreground: 45 10% 85%;
+
+    --muted: 30 5% 18%;
+    --muted-foreground: 40 4% 50%;
+
+    --border: 30 5% 22%;
+    --border-subtle: 30 4% 18%;
+    --input: 30 5% 22%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+  }
+
+  /* Typography - Helvetica Neue for headers, Inter for body */
+  h1, h2, h3 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: hsl(var(--text-primary));
+  }
+
+  h4, h5, h6 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: hsl(var(--text-secondary));
+  }
+
+  /* Label style */
+  .font-label {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--text-muted));
+  }
+
+  /* Caption style */
+  .font-caption {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: hsl(var(--text-secondary));
+  }
+}
+
+@layer components {
+  /* Editorial rule/divider */
+  .rule {
+    height: 1px;
+    background: hsl(var(--border));
+    border: none;
+    margin: 0;
+  }
+
+  .rule-accent {
+    height: 1px;
+    background: hsl(var(--primary));
+    border: none;
+    margin: 0;
+  }
+
+  /* Index card - flat, no shadow, minimal border */
+  .index-card {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+  }
+
+  /* Panel - editorial sidebar/column */
+  .editorial-panel {
+    background: hsl(var(--background));
+    border-left: 1px solid hsl(var(--border));
+  }
+
+  /* Placard style - museum label */
+  .placard {
+    padding: 1.5rem 2rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--background));
+  }
+
+  /* Text link - underline animation */
+  .text-link {
+    color: hsl(var(--text-primary));
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.15s ease;
+  }
+
+  .text-link:hover {
+    border-bottom-color: hsl(var(--text-primary));
+  }
+
+  /* Outlined button */
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: hsl(var(--text-primary));
+    background: transparent;
+    border: 1px solid hsl(var(--border));
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .btn-outline:hover {
+    border-color: hsl(var(--text-primary));
+    background: hsl(var(--muted));
+  }
+
+  /* Metadata display */
+  .metadata-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .metadata-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: hsl(var(--text-muted));
+  }
+
+  .metadata-value {
+    font-size: 14px;
+    color: hsl(var(--text-primary));
+    text-align: right;
+  }
+
+  /* Vinyl - static, mechanical */
+  .vinyl-static {
+    border-radius: 50%;
+    box-shadow: none;
+  }
+}
+
+@layer utilities {
+  /* Instant transitions - no easing theatrics */
+  .transition-instant {
+    transition: all 0.1s linear;
+  }
+
+  /* Paper texture overlay (optional) */
+  .paper-texture {
+    position: relative;
+  }
+
+  .paper-texture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* Film grain overlay - cinematic texture */
+  .film-grain {
+    position: relative;
+  }
+
+  .film-grain::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    opacity: 0.035;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    z-index: 1;
+  }
+
+  /* Subtle animated film grain for hero sections */
+  .film-grain-animated {
+    position: relative;
+  }
+
+  .film-grain-animated::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    z-index: 1;
+    animation: grain-shift 8s steps(10) infinite;
+  }
+
+  @keyframes grain-shift {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-2%, -2%); }
+    20% { transform: translate(1%, 3%); }
+    30% { transform: translate(-3%, 1%); }
+    40% { transform: translate(3%, -1%); }
+    50% { transform: translate(-1%, 2%); }
+    60% { transform: translate(2%, -3%); }
+    70% { transform: translate(-2%, 3%); }
+    80% { transform: translate(1%, -2%); }
+    90% { transform: translate(3%, 1%); }
+  }
+  }
+
+  /* Slow fade in, quick fade out for error messages */
+  @keyframes fadeInSlow {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes fadeOutQuick {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+/* Scrollbar - minimal, ink */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--text-muted));
+}
+
+/* Selection */
+::selection {
+  background: hsl(var(--primary) / 0.2);
+  color: hsl(var(--text-primary));
+}
