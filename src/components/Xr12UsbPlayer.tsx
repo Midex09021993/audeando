@@ -7,6 +7,8 @@ import type { AudioDeviceSession } from "@/lib/audio-core/session";
 import { publishUsbPlayback, getUsbPlaybackSnapshot } from "@/lib/audio-core/shared-session";
 
 type UsbEntry = { index: number; name: string; folder: boolean };
+
+const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
 const statusLabels = ["Detenido", "Pausa", "Reproduciendo", "Pausa grabación", "Grabando", "Avance", "Rebobinando"];
 
 export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession }) {
@@ -19,7 +21,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [selected, setSelected] = useState<number | null>(() => getUsbPlaybackSnapshot().selectedIndex);
   const [tapeState, setTapeState] = useState<number | null>(() => getUsbPlaybackSnapshot().state);
   const [tapeFile, setTapeFile] = useState(() => getUsbPlaybackSnapshot().file);
-  const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);
+  const [elapsed, setElapsed] = useState(() => getUsbPlaybackSnapshot().elapsed);\n  const [duration, setDuration] = useState(0);
   const [usbLevel, setUsbLevel] = useState(72);
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
@@ -136,7 +138,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     else if (message.address === "/rtn/aux/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
     else if (message.address === "/rtn/aux/mix/on") setUsbMuted(Number(value) === 0);
     else if (message.address === "/rtn/aux/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
-  }, [loadEntries, entries]);
+  }, [loadEntries, entries]);\n\n  // Reconcile delayed USB directory responses with the file already reported by the XR12.\n  useEffect(() => {\n    if (!tapeFile || pendingSelectionRef.current) return;\n    const reportedName = normalizeTrackName(tapeFile);\n    const matchingEntry = entries.find(entry => !entry.folder && normalizeTrackName(entry.name) === reportedName);\n    if (matchingEntry && matchingEntry.index !== selected) {\n      setSelected(matchingEntry.index);\n      publishUsbPlayback({ selectedIndex: matchingEntry.index, file: tapeFile });\n    }\n  }, [entries, tapeFile, selected]);
 
   useEffect(() => {
     setConnection(session.connection);
@@ -180,7 +182,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         let confirmed = false;
         for (let attempt = 0; attempt < 6; attempt++) {
           await new Promise(resolve => window.setTimeout(resolve, 300));
-          await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime")]);
+          await Promise.all([send("/-stat/tape/file"), send("/-stat/tape/state"), send("/-stat/tape/etime"), send("/-stat/tape/rtime")]);
           if (!pendingSelectionRef.current) {
             confirmed = true;
             break;
@@ -240,7 +242,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         {fileEntries.length===0?<p className="p-4 text-center text-xs text-[#86868b]">Consultando archivos… o carpeta vacía.</p>:fileEntries.map(entry=><button key={entry.index} disabled={selectingIndex!==null&&!entry.folder} onClick={()=>void openEntry(entry)} className={`w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-[#f5f5f7] disabled:opacity-60 ${selected===entry.index?"bg-[#b99a55]/10":""} ${selectingIndex===entry.index?"ring-1 ring-inset ring-[#b99a55]":""}`}><span className="text-[#9b7837]">{entry.folder?<Folder size={17}/>:selectingIndex===entry.index?<RefreshCw size={16} className="animate-spin"/>:<Music2 size={17}/>}</span><span className="flex-1 text-sm truncate">{entry.name}</span><span className="text-xs font-medium text-[#9b7837]">{entry.folder?"Abrir":selectingIndex===entry.index?"Conectando…":"Seleccionar y reproducir"}</span></button>)}
       </div>
       <div className="flex items-center justify-center gap-3 border-t pt-3"><button onClick={()=>void skip(-1)} className="p-2" aria-label="Pista anterior"><SkipBack size={18}/></button><button onClick={()=>void transport(0,"Stop")} className="p-2 text-[#6e6e73]" aria-label="Detener reproducción USB"><Square size={17}/></button><button onClick={()=>void transport(1,"Pausa")} className="p-2 text-[#6e6e73]" aria-label="Pausar reproducción USB"><Pause size={18}/></button><button onClick={()=>void transport(2,"Play")} disabled={selected===null} className="rounded-full bg-[#b99a55] text-white p-3 disabled:opacity-40" aria-label="Reproducir pista seleccionada"><Play size={20}/></button><button onClick={()=>void skip(1)} className="p-2" aria-label="Pista siguiente"><SkipForward size={18}/></button></div><div className="rounded-xl border border-[#d2d2d7] p-3 space-y-3"><div className="flex items-center justify-between text-xs"><span className="font-medium">XR12 · USB Stereo Return 17/18</span><button onClick={()=>{const next=!usbMuted;setUsbMuted(next);void updateUsbControl("mute",next);}} className={usbMuted?"rounded bg-red-500 text-white px-2 py-1":"rounded border px-2 py-1"}>{usbMuted?"MUTED":"MUTE"}</button></div><label className="block text-xs text-[#6e6e73]">Nivel USB · {usbLevel}%<input type="range" min="0" max="100" value={usbLevel} onChange={e=>{const v=Number(e.target.value);setUsbLevel(v);void updateUsbControl("fader",v);}} className="w-full accent-[#b99a55]"/></label><label className="block text-xs text-[#6e6e73]">Balance L/R · {usbBalance}%<input type="range" min="0" max="100" value={usbBalance} onChange={e=>{const v=Number(e.target.value);setUsbBalance(v);void updateUsbControl("pan",v);}} className="w-full accent-[#b99a55]"/></label><p className="text-[10px] text-[#86868b]">Control OSC del retorno USB XR12 · validación física pendiente.</p></div>
-      <div className="text-xs text-[#6e6e73] text-center">Estado: {statusLabels[tapeState ?? 0] || "Desconocido"} · {tapeFile || "Sin pista"} · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}</div>
+      <div className="text-xs text-[#6e6e73] text-center">Estado: {statusLabels[tapeState ?? 0] || "Desconocido"} · {tapeFile || "Sin pista"} · {Math.floor(elapsed/60)}:{String(elapsed%60).padStart(2,"0")}{duration > 0 ? ` / ${Math.floor(duration/60)}:${String(duration%60).padStart(2,"0")}` : ""}</div>
       <details className="rounded-xl border bg-[#fafafa] p-3">
         <summary className="cursor-pointer text-xs font-medium">Monitor de protocolo OSC · captura interna</summary>
         <div className="mt-2 space-y-2"><div className="flex flex-wrap gap-2"><button onClick={() => { const next = !captureOsc; captureOscRef.current = next; setCaptureOsc(next); }} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${captureOsc ? "bg-red-600 text-white" : "bg-[#b99a55] text-white"}`}>{captureOsc ? "Detener captura" : "Iniciar captura"}</button><button onClick={() => setDiagnostics([])} className="rounded-lg border px-3 py-1.5 text-xs">Limpiar</button><button onClick={() => { const blob = new Blob([JSON.stringify(diagnostics.slice().reverse(), null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `audeando-osc-${Date.now()}.json`; a.click(); URL.revokeObjectURL(url); }} disabled={!diagnostics.length} className="rounded-lg border px-3 py-1.5 text-xs disabled:opacity-40">Exportar JSON</button><span className="ml-auto text-[10px] text-[#6e6e73]">{diagnostics.length}/1200 · {captureOsc ? "CAPTURANDO" : "EN ESPERA"}</span></div><div className="flex gap-2"><select value={oscDirection} onChange={e => setOscDirection(e.target.value as "all" | "tx" | "rx")} className="rounded-md border bg-white px-2 py-1 text-xs"><option value="all">TX + RX</option><option value="tx">TX enviados</option><option value="rx">RX recibidos</option></select><input value={oscFilter} onChange={e => setOscFilter(e.target.value)} placeholder="Filtrar comando o valor…" className="min-w-0 flex-1 rounded-md border bg-white px-2 py-1 text-xs"/></div><p className="text-[10px] text-[#86868b]">Captura OSC de Audeando, no intercepta tráfico directo de X AIR Edit.</p><div className="max-h-72 overflow-auto space-y-1 font-mono text-[10px]">
