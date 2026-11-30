@@ -60,7 +60,20 @@ export default function DelgadoRecords() {
   const play = async () => {
     if (source === "usb") {
       if (xr12Connection.state !== "connected") { setNotice("XR12 desconectada · Conecta desde Control Digital."); return; }
-      try { await xr12Session.sendOsc({ address: "/-stat/tape/state", args: [2] }); publishUsbPlayback({ state: 2 }); setPlaying(true); setNotice("XR12 conectada · Solicitud de reproducción USB enviada."); }
+      const usbSnapshot = getUsbPlaybackSnapshot();
+      if (usbSnapshot.selectedIndex === null) { setNotice("Selecciona una pista USB desde Biblioteca antes de reproducir."); return; }
+      try {
+        await xr12Session.sendOsc({ address: "/-action/recselect", args: [usbSnapshot.selectedIndex] });
+        publishUsbPlayback({ selectedIndex: usbSnapshot.selectedIndex });
+        setNotice(`XR12 conectada · Orden de reproducción enviada para pista ${usbSnapshot.selectedIndex}.`);
+        window.setTimeout(() => {
+          void Promise.all([
+            xr12Session.sendOsc({ address: "/-stat/tape/state", args: [] }),
+            xr12Session.sendOsc({ address: "/-stat/tape/file", args: [] }),
+            xr12Session.sendOsc({ address: "/-stat/tape/etime", args: [] }),
+          ]).catch(() => undefined);
+        }, 180);
+      }
       catch { setNotice("XR12 conectada, pero no se pudo enviar el comando USB."); }
       return;
     }
@@ -68,7 +81,7 @@ export default function DelgadoRecords() {
     if (!audio) return;
     try { await audio.play(); setPlaying(true); setNotice("Reproduciendo"); } catch { setNotice("No se pudo reproducir esta fuente. Comprueba el formato o la URL."); }
   };
-  const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).then(() => publishUsbPlayback({ state: 1 })).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); };
+  const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); ;
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const added = Array.from(files).filter(file => file.type.startsWith("audio/")).map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) }));
