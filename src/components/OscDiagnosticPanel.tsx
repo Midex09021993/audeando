@@ -16,32 +16,6 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
   useEffect(() => { if (open && typeof window !== "undefined") setSavedHost(window.localStorage.getItem("audeando.mr18.ip") || ""); }, [open]);
   const connection = liveConnection.state !== "disconnected" || !fallbackConnection ? liveConnection : fallbackConnection;
   const [entries, setEntries] = useState<OscDiagnosticEntry[]>([]);
-  const [windowPosition, setWindowPosition] = useState<{ left: number; top: number } | null>(null);
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number } | null>(null);
-  const panelRef = useRef<HTMLElement | null>(null);
-  const onHeaderPointerDown = (event: React.PointerEvent<HTMLElement>) => {
-    if ((event.target as HTMLElement).closest("button")) return;
-    if (event.button !== 0) return;
-    const rect = panelRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
-    setWindowPosition({ left: rect.left, top: rect.top });
-    event.currentTarget.setPointerCapture(event.pointerId);
-    event.preventDefault();
-  };
-  const onHeaderPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const panel = panelRef.current;
-    if (!panel) return;
-    const rect = panel.getBoundingClientRect();
-    const left = Math.min(Math.max(0, drag.left + event.clientX - drag.startX), window.innerWidth - rect.width);
-    const top = Math.min(Math.max(0, drag.top + event.clientY - drag.startY), window.innerHeight - rect.height);
-    setWindowPosition({ left, top });
-  };
-  const onHeaderPointerUp = (event: React.PointerEvent<HTMLElement>) => {
-    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
-  };
   const [latency, setLatency] = useState<number | null>(null);
   const [pinging, setPinging] = useState(false);
   const [probeError, setProbeError] = useState<string | null>(null);
@@ -88,8 +62,8 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
     try { await navigator.clipboard.writeText(text); } catch { /* clipboard permission may be unavailable */ }
   };
   return <div className="fixed inset-0 z-[75] bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-5" onClick={onClose}>
-    <section ref={panelRef} onClick={e=>e.stopPropagation()} style={windowPosition ? { position: "fixed", left: windowPosition.left, top: windowPosition.top, margin: 0 } : undefined} className="w-full max-w-5xl max-h-[94dvh] rounded-2xl border border-white/10 bg-[#171a1d] shadow-2xl flex flex-col overflow-hidden">
-      <header onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove} onPointerUp={onHeaderPointerUp} onPointerCancel={onHeaderPointerUp} className="flex items-center justify-between px-4 py-3 border-b border-white/10 cursor-grab active:cursor-grabbing select-none touch-none">
+    <section onClick={e=>e.stopPropagation()} className="w-full max-w-5xl max-h-[94dvh] rounded-2xl border border-white/10 bg-[#171a1d] shadow-2xl flex flex-col overflow-hidden">
+      <header className="flex items-center justify-between px-4 py-3 border-b border-white/10">
         <div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-[#d2a64f]/10 border border-[#d2a64f]/20 flex items-center justify-center text-[#d2a64f]"><Activity size={17}/></div><div><div className="text-[10px] tracking-widest text-white/40">AUDEANDO · XR12</div><h2 className="font-semibold">Diagnóstico OSC</h2></div></div>
         <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-white/50" aria-label="Cerrar"><X size={18}/></button>
       </header>
