@@ -21,16 +21,16 @@ export default function ConnectionSetupPanel({ open, onClose }: Props) {
           </div>
           <div className="rounded-xl border border-white/10 bg-[#121416] p-4">
             <div className="flex items-center gap-2 text-amber-300"><span className="w-2 h-2 rounded-full bg-amber-400"/><span className="text-sm font-medium">Bridge local pendiente</span></div>
-            <p className="text-xs text-white/45 mt-2 leading-relaxed">La conexión real necesita AUDEANDO Bridge en un PC de la red. Esta primera etapa no conecta ni envía órdenes a la consola.</p>
+            <p className="text-xs text-white/45 mt-2 leading-relaxed">La conexión directa desde iPad requiere una app nativa (o módulo nativo) que pueda usar UDP/OSC en la red local. Estamos preparando AUDEANDO para iPad primero; este panel aún no conecta ni envía órdenes.</p>
           </div>
           <div className="space-y-2 text-xs text-white/50">
             <p className="font-medium text-white/70">Conexión prevista</p>
-            <p><span className="text-[#d2a64f] mr-2">01</span> MR18 y PC Bridge en la red.</p>
-            <p><span className="text-[#d2a64f] mr-2">02</span> iPad conectado al mismo Wi-Fi.</p>
-            <p><span className="text-[#d2a64f] mr-2">03</span> AUDEANDO enlaza y verifica la MR18.</p>
+            <p><span className="text-[#d2a64f] mr-2">01</span> iPad y MR18 conectados a la misma red local.</p>
+            <p><span className="text-[#d2a64f] mr-2">02</span> Permitir el acceso a la red local cuando iPadOS lo solicite.</p>
+            <p><span className="text-[#d2a64f] mr-2">03</span> AUDEANDO abre el enlace OSC y verifica comunicación de solo lectura.</p>
           </div>
           <button onClick={onClose} className="w-full h-12 rounded-xl bg-gradient-to-b from-[#d9b96f] to-[#b88b3c] text-[#171717] font-semibold text-sm">Entendido</button>
-          <p className="text-[10px] text-center text-white/25">Primera etapa · Comprobación segura · Sin control activo</p>
+          <p className="text-[10px] text-center text-white/25">iPad primero · Preparación de OSC · Sin control activo</p>
         </div>
       </section>
     </div>
