@@ -105,7 +105,7 @@ const TrackSearch = ({ isOpen, onClose, onAddTrack, currentQueue, autoPlay, onAu
   };
 
   const addTrack = useCallback((result: YouTubeResult) => {
-    if (isInQueue(result.id)) {
+    if (currentQueue.some((track) => track.id === result.id)) {
       toast.info("Already in queue");
       return;
     }
