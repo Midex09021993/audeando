@@ -117,13 +117,7 @@ export const useVoiceChat = ({
           filter: `to_user_id=eq.${userId}`,
         },
         async (payload) => {
-          const signal = payload.new as {
-            id: string;
-            from_user_id: string;
-            signal_type: string;
-            signal_data: any;
-            room_id: string;
-          };
+          const signal = payload.new as IncomingVoiceSignal;
 
           // Only process signals for this room
           if (signal.room_id !== roomId) return;
@@ -143,11 +137,7 @@ export const useVoiceChat = ({
     };
   }, [roomId, userId, state.isEnabled]);
 
-  const handleIncomingSignal = async (signal: {
-    from_user_id: string;
-    signal_type: string;
-    signal_data: any;
-  }) => {
+  const handleIncomingSignal = async (signal: IncomingVoiceSignal) => {
     try {
       if (signal.signal_type === "offer") {
         // Someone is calling us
