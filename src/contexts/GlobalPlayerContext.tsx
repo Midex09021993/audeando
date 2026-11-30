@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { Track, TrackCredits } from "@/types/room";
+import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -590,7 +591,7 @@ export const GlobalPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ 
           credits: (track.credits || null) as unknown,
           position: nextPosition,
           is_current: isFirst,
-        } as any)
+        } as Database["public"]["Tables"]["room_tracks"]["Insert"])
         .select("*")
         .single();
 
