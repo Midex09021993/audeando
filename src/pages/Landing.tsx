@@ -105,22 +105,7 @@ const Landing = () => {
       <header className="px-4 sm:px-8 py-4 sm:py-6 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-4">
           <span className="font-label text-muted-foreground text-sm sm:text-base">AUDEANDO</span>
-          {user ? (
-            <button
-              onClick={() => navigate("/my-rooms")}
-              className="btn-outline text-xs sm:text-sm px-2 sm:px-3"
-            >
-              <Music className="w-4 h-4" />
-              <span className="hidden sm:inline">My Rooms</span>
-            </button>
-          ) : (
-            <button
-              onClick={() => navigate("/auth")}
-              className="btn-outline text-xs sm:text-sm px-2 sm:px-3"
-            >
-              <span>Prueba</span>
-            </button>
-          )}
+          <span className="text-xs sm:text-sm text-muted-foreground border border-border px-2 sm:px-3 py-2">Modo de prueba</span>
         </div>
         
         {/* Mini player in header */}
