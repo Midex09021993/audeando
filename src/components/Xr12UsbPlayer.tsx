@@ -173,12 +173,6 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       window.setTimeout(() => { void Promise.all([send("/-stat/tape/state"), send("/-stat/tape/file"), send("/-stat/tape/etime")]).catch(() => undefined); }, 250);
     } catch (e) { setError(e instanceof Error ? e.message : `No se pudo ${label.toLowerCase()}`); }
   };
-  const replaySelected = async () => {
-    if (selected === null) { setCommandStatus("Selecciona primero una pista de la biblioteca USB."); return; }
-    const entry = entries.find(item => item.index === selected && !item.folder);
-    if (!entry) { setCommandStatus("La pista seleccionada ya no está en la lista. Actualiza la biblioteca."); return; }
-    await openEntry(entry);
-  };
   const skip = async (direction: -1 | 1) => {
     try {
       await send("/-action/playtrack", [direction]);
