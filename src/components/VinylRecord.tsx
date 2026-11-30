@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface VinylRecordProps {
   isPlaying?: boolean;
-  size?: "sm" | "md" | "lg" | "xl" | "hero";
+  size?: "sm" | "md" | "lg" | "xl" | "hero" | "player";
   albumArt?: string;
   showReflection?: boolean;
   artist?: string;
@@ -17,7 +17,7 @@ const sizeConfig = {
   md: { container: "w-44 h-44" },
   lg: { container: "w-72 h-72" },
   xl: { container: "w-80 h-80 md:w-[22rem] md:h-[22rem] lg:w-[26rem] lg:h-[26rem]" },
-  hero: { container: "w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96" },
+  hero: { container: "w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96" },\n  player: { container: "w-56 h-56 md:w-64 md:h-64" },
 };
 
 // Cache for album artwork to avoid repeated API calls
