@@ -39,7 +39,7 @@ async function convertToXr12Wav(file: File): Promise<File> {
       view.setInt16(offset, l < 0 ? l * 32768 : l * 32767, true);
       view.setInt16(offset + 2, r < 0 ? r * 32768 : r * 32767, true); offset += 4;
     }
-    const baseName = file.name.replace(/\\.[^.]+$/, "") || file.name;
+    const baseName = file.name.replace(/\.[^.]+$/, "") || file.name;
     return new File([wav], `${baseName}_XR12.wav`, { type: "audio/wav", lastModified: Date.now() });
   } finally { await context.close().catch(() => undefined); }
 }
@@ -124,7 +124,7 @@ export default function DelgadoRecords() {
   const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); };
   const addFiles = async (files: FileList | null) => {
     if (!files || conversionProgress) return;
-    const supportedExtensions = /\\.(wav|wave|mp3|mp2|aac|m4a|flac|ogg|oga|opus|webm|aiff|aif)$/i;
+    const supportedExtensions = /\.(wav|wave|mp3|mp2|aac|m4a|flac|ogg|oga|opus|webm|aiff|aif)$/i;
     const audioFiles = Array.from(files).filter(file => file.type.startsWith("audio/") || supportedExtensions.test(file.name));
     if (!audioFiles.length) { setNotice("No se detectaron archivos de audio compatibles."); return; }
     const pending = audioFiles.map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file), conversionStatus: "converting" as const }));
