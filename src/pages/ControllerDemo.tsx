@@ -95,11 +95,20 @@ const ControllerDemo = () => {
                       {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
                     </div>
                   </div>
-                  <div className="flex-1 min-h-[80px] flex justify-center gap-1 px-1 relative">
-                    <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
-                    <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
-                    <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-7 h-full" />
-                    
+                  <div className="flex-1 min-h-[90px] flex items-stretch justify-center gap-1 px-1 relative overflow-hidden">
+                    <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">
+                      {["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="relative text-right leading-none">{mark}<span className="absolute right-[-4px] top-1/2 w-1 h-px bg-white/25"/></span>)}
+                    </div>
+                    <div className="flex-1 min-w-0 relative flex justify-center py-2">
+                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-[#08090a] border border-white/[0.05]"/>
+                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.06]"/>
+                      <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-7 h-full" />
+                    </div>
+                    <div className="w-2.5 shrink-0 my-2 rounded-sm overflow-hidden bg-[#08090a] border border-white/[0.04] relative">
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#14834d] via-[#b4a629] to-[#c83c32] opacity-65"/>
+                      <div className="absolute inset-x-0 bottom-0 bg-[#111315] transition-all duration-300" style={{height:`${100-(channel.muted?0:Math.max(8,(channel.id*17+channel.level*3)%82))}%`}}/>
+                      <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/80 shadow-[0_0_4px_white]" style={{bottom:`${channel.muted?0:Math.max(8,(channel.id*17+channel.level*3)%82)}%`}}/>
+                    </div>
                   </div>
                   <div className="h-4 shrink-0 text-center font-mono text-[9px] text-white/55">{db(channel.level)} dB</div>
                   <div className="h-6 shrink-0 px-1 pb-1">
@@ -116,7 +125,11 @@ const ControllerDemo = () => {
                 <div className="h-9 shrink-0 flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
                 <div className="h-4 shrink-0 py-0.5 flex justify-center"><div className="flex gap-[2px] h-2 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
-                <div className="flex-1 min-h-[80px] flex justify-center relative"><div className="absolute inset-y-3 w-[4px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-7 h-full relative z-10"/></div>
+                <div className="flex-1 min-h-[90px] flex items-stretch justify-center gap-1 relative px-1">
+                  <div className="w-4 shrink-0 relative flex flex-col justify-between py-2 text-[7px] font-mono text-white/35">{["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="text-right leading-none">{mark}</span>)}</div>
+                  <div className="flex-1 relative flex justify-center py-2"><div className="absolute inset-y-2 w-[3px] bg-black rounded"/><input aria-label="Master" type="range" min="0" max="100" value={master} onChange={e=>setMaster(Number(e.target.value))} className="vertical-fader w-7 h-full relative z-10"/></div>
+                  <div className="w-2.5 shrink-0 my-2 rounded-sm overflow-hidden bg-black relative border border-white/[0.04]"><div className="absolute inset-0 bg-gradient-to-t from-[#14834d] via-[#b4a629] to-[#c83c32] opacity-65"/><div className="absolute inset-x-0 bottom-0 bg-[#111315]" style={{height:`${100-Math.max(10,(master*2)%88)}%`}}/><div className="absolute inset-x-0 h-[2px] bg-white shadow-[0_0_4px_white]" style={{bottom:`${Math.max(10,(master*2)%88)}%`}}/></div>
+                </div>
                 <div className="h-4 shrink-0 text-center text-[9px] text-[#d2a64f] font-mono">{db(master)} dB</div><div className="h-6 shrink-0 px-1 pb-1"><div className="text-center text-[8px] text-white/25">STEREO</div></div><div className="h-6 shrink-0 border-t border-white/[0.07] py-1 text-center text-[8px] text-[#d2a64f]">LR</div>
               </div>
             </div>
