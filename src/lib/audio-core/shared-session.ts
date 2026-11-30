@@ -1,5 +1,5 @@
 import { AudioDeviceSession } from "./session";
-import { MR18Adapter } from "./adapters/mr18";
+import { XR12Adapter } from "./adapters/xr12";
 import { WindowsBridgeDatagramTransport } from "./osc/windows-bridge-transport";
 import { NativeBridgeDatagramTransport } from "./osc/native-bridge-transport";
 import { getNativeUdpBridge } from "./osc/native-runtime";
@@ -21,7 +21,7 @@ export function getSharedMixerSession(bridgeUrl = sharedBridgeUrl): AudioDeviceS
   sharedBridgeUrl = bridgeUrl || DEFAULT_BRIDGE;
   const native = getNativeUdpBridge();
   const transport = native ? new NativeBridgeDatagramTransport(native) : new WindowsBridgeDatagramTransport(sharedBridgeUrl);
-  sharedSession = new AudioDeviceSession(new MR18Adapter(), transport);
+  sharedSession = new AudioDeviceSession(new XR12Adapter(), transport;
   return sharedSession;
 }
 
