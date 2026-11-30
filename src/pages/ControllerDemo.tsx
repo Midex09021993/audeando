@@ -6,7 +6,7 @@ import { AudioDeviceSession, MR18Adapter, MR18SimulatorTransport, getNativeUdpBr
 import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
-  AudioLines, Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
+  Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
   Wifi, X, Zap, Disc3
 } from "lucide-react";
 
@@ -163,7 +163,7 @@ const ControllerDemo = () => {
                   </div>
                   <div className="h-4 shrink-0 px-1 flex justify-center">
                     <div className="flex gap-[2px] h-2 items-end">
-                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => { const peak = channel.muted ? 0 : Math.max(0, Math.min(12, Math.round((channel.level / 100) * 8 + ((channel.id * 5 + n * 3) % 5)))); const active = n < peak; const color = n >= 10 ? "#ef6259" : n >= 8 ? "#e0b64e" : "#48b99b"; return <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:active?color:"#29302f",opacity:active?1:0.55,boxShadow:active&&n>=10?"0 0 4px #ef6259":"none"}}/>; })}
+                      {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => { const meterLevel = channel.muted ? 0 : Math.round(channel.level / 100 * 24); const active = n < Math.round(meterLevel / 2); const color = n >= 10 ? "#ef6259" : n >= 8 ? "#e0b64e" : "#48b99b"; return <div key={n} className="w-[3px] h-full rounded-[1px]" style={{background:active?color:"#29302f",opacity:active?1:0.45,boxShadow:active&&n>=10?"0 0 4px #ef6259":"none"}}/>; })}
                     </div>
                   </div>
                   <div className="flex-1 min-h-0 relative flex gap-1 px-1.5 py-1 overflow-hidden">
@@ -177,9 +177,9 @@ const ControllerDemo = () => {
                     </div>
                     <div className="w-[14px] shrink-0 flex flex-col-reverse gap-[2px] rounded-[3px] bg-[#070809] border border-white/[0.07] p-[2px] overflow-hidden shadow-inner" aria-label="Medidor de señal de demostración; verde normal, amarillo alto, rojo pico" title="Medidor de demostración: verde normal · amarillo alto · rojo pico">
                       {Array.from({length:24},(_,n)=>{
-                        const level=channel.muted?0:Math.max(0,Math.min(24,Math.round((channel.level/100)*17 + ((channel.id*7)%5))));
-                        const active=n<level; const color=n>=21?"#ef6259":n>=17?"#e0b64e":"#48b99b";
-                        return <span key={n} className="flex-1 min-h-[1px] rounded-[1px]" style={{background:active?color:"#222729",opacity:active?1:0.48,boxShadow:active&&n>=21?"0 0 4px #f05b50":active&&n>=17?"0 0 3px #d9b44c":"none"}}/>;
+                        const level=channel.muted || channel.level <= 0 ? 0 : Math.max(0,Math.min(24,Math.round(channel.level/100*24)));
+                        const active=n<level; const color=n>=22?"#ef6259":n>=18?"#e0b64e":"#48b99b";
+                        return <span key={n} className="flex-1 min-h-[1px] rounded-[1px]" style={{background:active?color:"#222729",opacity:active?1:0.48,boxShadow:active&&n>=22?"0 0 4px #ef6259":active&&n>=18?"0 0 3px #e0b64e":"none"}}/>;
                       })}
                     </div>
                   </div>
