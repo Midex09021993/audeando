@@ -22,9 +22,9 @@ const db = (value: number) => value <= 0 ? "-∞" : (value / 100 * 10 - 10).toFi
 const ControllerDemo = () => {
   const navigate = useNavigate();
   const [channels, setChannels] = useState(baseChannels);
-  const [layer, setLayer] = useState("1–8");
+  const [layer, setLayer] = useState("Todos");
   const [selected, setSelected] = useState(0);
-  const [section, setSection] = useState("MIX");
+  const [section, setSection] = useState("CANALES");
   const [detailTab, setDetailTab] = useState("EQ");
   const [showDetail, setShowDetail] = useState(false);
   const [master, setMaster] = useState(76);
