@@ -20,6 +20,7 @@ export class AudioDeviceSession {
   private handshakeTimer?: ReturnType<typeof setTimeout>;
   private lifecycle = 0;
   private lastProbeAt?: number;
+  private handshakeStartedAt?: number;
 
   constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
 
@@ -102,6 +103,7 @@ export class AudioDeviceSession {
       });
 
       const infoMessage = { address: "/info", args: [] } as const;
+      this.handshakeStartedAt = Date.now();
       await this.transport.send(encodeOscMessage(infoMessage));
       this.publishDiagnostic("tx", infoMessage, "Handshake");
       const confirmed = await handshake;
@@ -162,7 +164,10 @@ export class AudioDeviceSession {
     const now = Date.now();
 
     if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
-      const connected: ConnectionSnapshot = { ...this.snapshot, state: "connected", lastSeenAt: now, ...(this.lastProbeAt !== undefined ? { latencyMs: now - this.lastProbeAt } : {}) };
+      const measuredAt = this.lastProbeAt ?? this.handshakeStartedAt;
+      const connected: ConnectionSnapshot = { ...this.snapshot, state: "connected", lastSeenAt: now, ...(measuredAt !== undefined ? { latencyMs: now - measuredAt } : {}) };
+      this.lastProbeAt = undefined;
+      this.handshakeStartedAt = undefined;
       this.publishConnection(connected);
       this.handshakeResolver?.(connected);
       this.clearHandshake();
