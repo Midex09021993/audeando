@@ -80,8 +80,8 @@ const ControllerDemo = () => {
           <main className="flex-1 min-h-0 overflow-hidden p-1">
             <div className="h-full min-h-0 flex min-w-max gap-1">
               {visibleChannels.map(channel => (
-                <div key={channel.id} className={`w-[76px] sm:w-[82px] xl:w-[88px] h-full min-h-0 flex flex-col rounded-t-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
-                  <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-9 shrink-0 px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.025]">
+                <div key={channel.id} className={`w-[86px] sm:w-[92px] xl:w-[96px] h-full min-h-0 flex flex-col rounded-md border overflow-hidden transition-all ${selected===channel.id-1 ? "border-[#d2a64f]/50 bg-[#1c1e21]" : "border-white/[0.07] bg-[#17191b]"}`}>
+                  <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-10 shrink-0 px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.025]">
                     <span className="text-[9px] tracking-wider text-white/35">{channel.short}</span>
                     <span className="text-[11px] font-semibold truncate max-w-full">{channel.name}</span>
                     <span className="w-5 h-[2px] rounded" style={{background:channel.color}}/>
@@ -95,30 +95,29 @@ const ControllerDemo = () => {
                       {[0,1,2,3,4,5,6,7,8,9,10,11].map(n => <div key={n} className="w-[3px] rounded-[1px]" style={{height:`${25+((channel.id*7+n*13)%75)}%`,background:n<8?"#3e887c":n<10?"#a4a34e":"#c25d4d",opacity:channel.muted?0.15:0.72}}/>)}
                     </div>
                   </div>
-                  <div className="flex-1 min-h-0 flex items-stretch justify-center gap-1 px-1 relative overflow-hidden">
-                    <div className="w-5 shrink-0 relative flex flex-col justify-between py-2 text-[8px] font-mono text-white/55">
-                      {["10","5","0","-5","-10","-20","-30","-50","-∞"].map(mark=><span key={mark} className="relative text-right leading-none">{mark}<span className="absolute right-[-5px] top-1/2 w-1.5 h-px bg-white/35"/></span>)}
+                  <div className="flex-1 min-h-0 relative flex gap-1 px-1.5 py-1 overflow-hidden">
+                    <div className="w-[21px] shrink-0 flex flex-col justify-between py-2 text-[7px] leading-none font-mono text-white/50">
+                      {["+10","+5","0","−5","−10","−20","−30","−50","−∞"].map(mark=><span key={mark} className="relative text-right">{mark}<i className="absolute right-[-5px] top-1/2 w-1 h-px bg-white/30"/></span>)}
                     </div>
-                    <div className="flex-1 min-w-0 relative flex justify-center py-2">
-                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[4px] rounded-full bg-[#08090a] border border-white/[0.08] shadow-[inset_0_0_2px_#ffffff18]"/>
-                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[2px] bg-white/[0.12]"/>
-                      <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full" />
+                    <div className="flex-1 min-w-0 relative rounded-sm bg-[#141618] border border-white/[0.05] shadow-[inset_0_0_10px_#0009]">
+                      <div className="absolute inset-y-2 left-1/2 -translate-x-1/2 w-[5px] rounded-full bg-[#050607] border border-white/[0.08] shadow-[inset_0_1px_3px_#000]"/>
+                      {[0,1,2,3,4,5,6,7,8].map((tick,i)=><span key={tick} className="absolute left-1 right-1 h-px bg-white/[0.10]" style={{top:`${i*12.5}%`}}/>)}
+                      <input aria-label={`Fader ${channel.name}`} type="range" min="0" max="100" value={channel.level} onChange={e=>update(channel.id,"level",Number(e.target.value))} className="vertical-fader relative z-10 w-8 h-full"/>
                     </div>
-                    <div className="w-2.5 shrink-0 my-2 flex flex-col-reverse gap-[2px] rounded-sm bg-[#090b0c] border border-white/[0.06] p-[2px] overflow-hidden" aria-label="Medidor de señal simulado">
+                    <div className="w-[12px] shrink-0 flex flex-col-reverse gap-[2px] rounded-[3px] bg-[#070809] border border-white/[0.07] p-[2px] overflow-hidden shadow-inner" aria-label="Medidor de señal simulado">
                       {Array.from({length:24},(_,n)=>{
-                        const level=channel.muted?0:Math.max(2,Math.min(18,Math.floor((channel.id*5+channel.level*0.16)%19)));
-                        const active=n<level;
-                        const color=n>=21?"#e85b50":n>=17?"#d6b34e":"#36a487";
-                        return <span key={n} className="flex-1 min-h-[2px] rounded-[1px] transition-colors duration-150" style={{background:active?color:"#202426",opacity:active?0.95:0.85,boxShadow:active&&n>=21?"0 0 3px #e85b50":active&&n>=17?"0 0 2px #d6b34e":"none"}}/>;
+                        const level=channel.muted?0:Math.max(1,Math.min(22,Math.floor((channel.id*3+channel.level*0.2)%23)));
+                        const active=n<level; const color=n>=21?"#f05b50":n>=17?"#d9b44c":"#42b69a";
+                        return <span key={n} className="flex-1 min-h-[1px] rounded-[1px]" style={{background:active?color:"#222729",opacity:active?1:0.48,boxShadow:active&&n>=21?"0 0 4px #f05b50":active&&n>=17?"0 0 3px #d9b44c":"none"}}/>;
                       })}
                     </div>
                   </div>
-                  <div className="h-4 shrink-0 text-center font-mono text-[9px] text-white/55">{db(channel.level)} dB</div>
-                  <div className="h-6 shrink-0 px-1 pb-1">
-                    <div className="flex justify-between text-[7px] text-white/25 mb-0"><span>L</span><span> PAN </span><span>R</span></div>
+                  <div className="h-5 shrink-0 flex items-center justify-center border-t border-white/[0.04] font-mono text-[9px] font-medium text-[#c6a45d] tracking-wide">{db(channel.level)} dB</div>
+                  <div className="h-7 shrink-0 px-1.5 pt-1">
+                    <div className="flex justify-between text-[7px] tracking-widest text-white/35 mb-0.5"><span>L</span><span> PAN </span><span>R</span></div>
                     <input aria-label={`Pan ${channel.name}`} type="range" min="-100" max="100" value={channel.pan} onChange={e=>update(channel.id,"pan",Number(e.target.value))} className="w-full accent-[#d2a64f] h-1"/>
                   </div>
-                  <div className="h-6 shrink-0 grid grid-cols-2 border-t border-white/[0.06]">
+                  <div className="h-7 shrink-0 grid grid-cols-2 border-t border-white/[0.07] bg-black/10">
                     <button onClick={()=>{setSelected(channel.id-1);setDetailTab("EQ");setShowDetail(true);}} className="py-1 text-[8px] text-white/40 hover:text-[#d2a64f] border-r border-white/[0.06]">EQ</button>
                     <button onClick={()=>{setSelected(channel.id-1);setDetailTab("SENDS");setShowDetail(true);}} className="py-1 text-[8px] text-white/40 hover:text-[#d2a64f]">SENDS</button>
                   </div>
