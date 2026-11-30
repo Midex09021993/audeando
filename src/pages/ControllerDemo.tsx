@@ -33,11 +33,19 @@ const ControllerDemo = () => {
   const [master, setMaster] = useState(76);
   const [masterMute, setMasterMute] = useState(false);
   const [scene, setScene] = useState("Escena 01 · Prueba");
-  const [connectionPanel, setConnectionPanel] = useState(false);\n  const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
+  const [connectionPanel, setConnectionPanel] = useState(false);
+  const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
   const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
   const [mixerState, setMixerState] = useState<MixerState>({ updatedAt: 0, values: {} });
   const simulator = useMemo(() => new MR18SimulatorTransport(), []);
-  const session = useMemo(() => new AudioDeviceSession(new MR18Adapter(), simulator), [simulator]);
+  const simulatorSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), simulator), [simulator]);
+  const realTransport = useMemo(() => {
+    const bridge = getNativeUdpBridge();
+    return bridge ? new NativeBridgeDatagramTransport(bridge) : new UnsupportedDatagramTransport();
+  }, []);
+  const realSession = useMemo(() => new AudioDeviceSession(new MR18Adapter(), realTransport), [realTransport]);
+  const session = connectionMode === "real" ? realSession : simulatorSession;
+  const nativeAvailable = Boolean(getNativeUdpBridge());
   useEffect(() => {
     const offConnection = session.onConnection(setConnection);
     const offState = session.onState(setMixerState);
@@ -60,8 +68,15 @@ const ControllerDemo = () => {
   const connected = connection.state === "connected";
   const toggleSimulator = async () => {
     if (connected) { await session.disconnect(); return; }
-    try { await session.connect({ host: "127.0.0.1", timeoutMs: 1000 }); } catch { /* connection snapshot shows failure */ }
+    setConnectionMode("simulator");
+    try { await simulatorSession.connect({ host: "127.0.0.1", timeoutMs: 1000 }); } catch { /* connection snapshot shows failure */ }
   };
+  const connectRealMixer = async (host: string, port: number) => {
+    setConnectionMode("real");
+    await simulatorSession.disconnect();
+    await realSession.connect({ host, port, timeoutMs: 3500, reconnect: true });
+  };
+  const disconnectMixer = async () => { await session.disconnect(); };
   const visibleChannels = useMemo(() => {
     if (layer === "1–8") return channels.slice(0, 8);
     if (layer === "9–16") return channels.slice(8, 16);
