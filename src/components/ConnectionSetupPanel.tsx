@@ -76,7 +76,7 @@ export default function ConnectionSetupPanel({
             <div className="flex items-center gap-2">
               {connected ? <CheckCircle2 className="text-emerald-400" size={16}/> : snapshot.state === "error" ? <AlertTriangle className="text-red-400" size={16}/> : <Radio className="text-amber-300" size={16}/>}
               <span className="text-sm font-medium">{connected ? "Consola conectada" : busy ? "Verificando enlace…" : snapshot.state === "error" ? "Error de conexión" : "Listo para conectar"}</span>
-              <span className="ml-auto text-[10px] text-white/35">{snapshot.latencyMs != null ? `${snapshot.latencyMs} ms` : ""}</span>
+              <span className="ml-auto text-[10px] text-white/35"></span>
             </div>
             {snapshot.lastError && <p className="mt-2 text-xs text-red-300/80">{snapshot.lastError}</p>}
             <p className="mt-2 text-xs text-white/40">El enlace se confirma mediante respuesta OSC /info. No se marca como conectado solo por abrir el socket.</p>
