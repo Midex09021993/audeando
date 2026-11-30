@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, AudioLines, Activity, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, AudioLines, Activity, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2, Download, CheckCircle2, AlertCircle, HardDrive, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Xr12UsbPlayer from "@/components/Xr12UsbPlayer";
 import OscDiagnosticPanel from "@/components/OscDiagnosticPanel";
 import { getSharedMixerSession, getUsbPlaybackSnapshot, subscribeUsbPlayback, publishUsbPlayback } from "@/lib/audio-core/shared-session";
 import type { ConnectionSnapshot } from "@/lib/audio-core/types";
+
+type WritableFileHandle = { getFile(): Promise<File>; createWritable(): Promise<{ write(data: Blob | ArrayBuffer | Uint8Array): Promise<void>; close(): Promise<void> }> };
+type UsbDirectoryHandle = { name: string; getFileHandle(name: string, options?: { create?: boolean }): Promise<WritableFileHandle> };
+type DirectoryPickerWindow = Window & { showDirectoryPicker?: (options?: { mode?: "readwrite" }) => Promise<UsbDirectoryHandle> };
 
 type Track = { id: string; name: string; file: File; url: string; xr12File?: File; xr12Url?: string; conversionError?: string; conversionStatus: "converting" | "ready" | "error" };
 
@@ -59,7 +63,7 @@ export default function DelgadoRecords() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [source, setSource] = useState<string>(() => { try { return window.localStorage.getItem("audeando.records.source") || "pc"; } catch { return "pc"; } });
   const [tracks, setTracks] = useState<Track[]>([]);
-  const [conversionProgress, setConversionProgress] = useState<{ total: number; done: number } | null>(null);
+  const [conversionProgress, setConversionProgress] = useState<{ total: number; done: number } | null>(null);\n  const [usbDirectory, setUsbDirectory] = useState<UsbDirectoryHandle | null>(null);\n  const [usbWriteProgress, setUsbWriteProgress] = useState<{ total: number; done: number; name: string } | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(() => source === "usb" && getUsbPlaybackSnapshot().state === 2);
   const [volume, setVolume] = useState(() => { try { return Number(window.localStorage.getItem("audeando.records.volume") ?? 72); } catch { return 72; } });
@@ -143,6 +147,45 @@ export default function DelgadoRecords() {
     setNotice(`Conversión terminada · ${ready}/${added.length} lista(s) para XR12${failed ? ` · ${failed} con error` : ""}`);
     if (!tracks.length && added.length) setIndex(0);
   };
+  const chooseUsbFolder = async () => {
+    const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
+    if (!picker) { setNotice("Tu navegador no permite escritura directa en carpetas. Usa Chrome o Edge en PC."); return; }
+    try {
+      const directory = await picker({ mode: "readwrite" });
+      setUsbDirectory(directory);
+      setNotice(`Carpeta seleccionada: ${directory.name}. Confirma que corresponde a tu memoria USB.`);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setNotice("No se pudo acceder a la carpeta. Revisa los permisos del navegador.");
+    }
+  };
+  const writeConvertedToUsb = async (selectedTracks?: Track[]) => {
+    if (!usbDirectory) { setNotice("Primero selecciona la carpeta de tu memoria USB."); return; }
+    const ready = (selectedTracks || tracks).filter(track => track.xr12File && track.conversionStatus === "ready");
+    if (!ready.length) { setNotice("No hay WAV convertidos listos para copiar."); return; }
+    setUsbWriteProgress({ total: ready.length, done: 0, name: ready[0].xr12File.name });
+    let done = 0;
+    for (const track of ready) {
+      const file = track.xr12File!;
+      try {
+        const safeName = file.name.replace(/[\\/:*?"<>|]/g, "_");
+        const fileHandle = await usbDirectory.getFileHandle(safeName, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(file);
+        await writable.close();
+        const saved = await fileHandle.getFile();
+        if (saved.size !== file.size) throw new Error("La verificación del tamaño no coincide.");
+      } catch (error) {
+        setUsbWriteProgress(null);
+        setNotice(`Error al copiar ${file.name}: ${error instanceof Error ? error.message : "No se pudo escribir"}`);
+        return;
+      }
+      done += 1;
+      setUsbWriteProgress({ total: ready.length, done, name: file.name });
+    }
+    setUsbWriteProgress(null);
+    setNotice(`Transferencia verificada · ${done} WAV guardado(s) en ${usbDirectory.name}`);
+  };
   const removeTrack = (id: string) => {
     setTracks(prev => { const track = prev.find(item => item.id === id); if (track) { URL.revokeObjectURL(track.url); if (track.xr12Url) URL.revokeObjectURL(track.xr12Url); } return prev.filter(item => item.id !== id); });
     setIndex(0); pause();
@@ -198,7 +241,9 @@ export default function DelgadoRecords() {
         {(source==="internet"||source==="radio")&&<div className="space-y-3 mb-5"><label className="block text-xs text-[#6e6e73]">Nombre de la fuente<input value={streamName} onChange={e=>setStreamName(e.target.value)} placeholder="Radio / stream" className="mt-1 w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] px-3 py-2.5 text-sm text-[#1d1d1f] outline-none focus:border-[#b99a55]/60"/></label><label className="block text-xs text-[#6e6e73]">URL directa de audio<input value={streamUrl} onChange={e=>setStreamUrl(e.target.value)} placeholder="https://.../stream.mp3" className="mt-1 w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] px-3 py-2.5 text-sm text-[#1d1d1f] outline-none focus:border-[#b99a55]/60"/></label><button onClick={loadStream} className="w-full rounded-lg bg-[#f5f5f7] border border-[#d2d2d7] py-2.5 text-sm hover:bg-[#e8e8ed]">Cargar stream</button><p className="text-[10px] text-[#86868b]">Se requiere una URL de audio directa compatible con el navegador; algunos streams pueden bloquear reproducción por CORS.</p></div>}
         {source==="usb"&&<Xr12UsbPlayer session={xr12Session} />}
         {conversionProgress && <div className="mb-4 rounded-xl border border-[#b99a55]/25 bg-[#b99a55]/[0.06] p-3"><div className="flex items-center justify-between text-xs"><span className="font-medium text-[#9b7837]">Preparando audio para XR12…</span><span className="tabular-nums">{conversionProgress.done}/{conversionProgress.total}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e5e5ea]"><div className="h-full rounded-full bg-[#b99a55] transition-all" style={{width: `${conversionProgress.done / conversionProgress.total * 100}%`}}/></div><p className="mt-2 text-[10px] text-[#6e6e73]">48 kHz · Estéreo · PCM 16-bit · WAV</p></div>}
-        <div className="flex items-center justify-between mb-3"><span className="text-xs text-[#6e6e73]">{tracks.length} pistas locales</span><button onClick={()=>document.getElementById("music-files")?.click()} className="text-xs text-[#9b7837] hover:text-[#1d1d1f]"><FolderOpen size={14} className="inline mr-1"/>Agregar</button></div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-[#6e6e73]">{tracks.length} pistas locales</span><div className="flex flex-wrap gap-2"><button onClick={()=>void chooseUsbFolder()} className="rounded-lg border border-[#d2d2d7] bg-[#f5f5f7] px-2.5 py-1.5 text-xs text-[#6e6e73] hover:bg-[#e8e8ed]"><HardDrive size={13} className="inline mr-1.5"/>{usbDirectory ? usbDirectory.name : "Elegir USB / carpeta"}</button><button disabled={!usbDirectory||!!usbWriteProgress} onClick={()=>void writeConvertedToUsb()} className="rounded-lg border border-[#b99a55]/35 bg-[#b99a55]/10 px-2.5 py-1.5 text-xs text-[#9b7837] disabled:opacity-40 hover:bg-[#b99a55]/15"><ShieldCheck size={13} className="inline mr-1.5"/>Copiar WAV listos</button><button onClick={()=>document.getElementById("music-files")?.click()} className="text-xs text-[#9b7837] hover:text-[#1d1d1f]"><FolderOpen size={14} className="inline mr-1"/>Agregar</button></div></div>
+{usbWriteProgress&&<div className="mb-3 rounded-xl border border-emerald-600/20 bg-emerald-600/[0.04] p-3"><div className="flex justify-between text-xs"><span className="text-emerald-700">Copiando y verificando · {usbWriteProgress.name}</span><span>{usbWriteProgress.done}/{usbWriteProgress.total}</span></div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e5e5ea]"><div className="h-full bg-emerald-600 transition-all" style={{width:`${usbWriteProgress.done/usbWriteProgress.total*100}%`}}/></div><p className="mt-1 text-[10px] text-[#6e6e73]">No retires la memoria durante la copia.</p></div>
+{usbDirectory&&<p className="mb-2 text-[10px] text-[#6e6e73]">Destino seleccionado: <span className="font-medium">{usbDirectory.name}</span> · Confirma que sea la USB.</p>}
         <div className="max-h-[300px] overflow-auto space-y-1">
           {tracks.length===0?<div className="rounded-xl border border-dashed border-[#d2d2d7] p-7 text-center"><Music2 className="mx-auto text-[#a1a1a6] mb-2" size={25}/><p className="text-sm text-[#6e6e73]">Tu biblioteca está vacía</p><p className="text-xs text-[#a1a1a6] mt-1">Agrega audio desde tu PC para probar el reproductor.</p></div>:tracks.map((track,i)=><div key={track.id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 ${index===i&&source==="pc"?"bg-[#b99a55]/10 border border-[#b99a55]/20":"hover:bg-white/[0.04]"}`}><button onClick={()=>{setIndex(i);setSource("pc");}} className="flex-1 min-w-0 text-left"><span className="block text-sm truncate">{track.name}</span><span className="flex items-center gap-1 text-[10px] mt-1">{track.conversionStatus==="ready"?<><CheckCircle2 size={12} className="text-emerald-600"/><span className="text-emerald-700">LISTO · WAV XR12 · 48 kHz · Stereo · PCM 16-bit</span></>:track.conversionStatus==="converting"?<><Activity size={12} className="text-[#b99a55] animate-pulse"/><span className="text-[#9b7837]">Convirtiendo audio…</span></>:<><AlertCircle size={12} className="text-amber-600"/><span className="text-amber-700 truncate">{track.conversionError||"Conversión no disponible"}</span></>}</span></button>{track.xr12Url&&<a href={track.xr12Url} download={track.xr12File?.name} aria-label="Descargar WAV compatible XR12" title="Descargar WAV preparado para XR12" className="text-[#9b7837] hover:text-[#1d1d1f] p-1"><Download size={15}/></a>}<button onClick={()=>removeTrack(track.id)} aria-label="Eliminar pista" className="text-[#a1a1a6] hover:text-red-500 p-1"><Trash2 size={14}/></button></div>)}
         </div>
