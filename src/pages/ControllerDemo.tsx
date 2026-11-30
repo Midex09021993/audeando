@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ConnectionSetupPanel from "@/components/ConnectionSetupPanel";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
   Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
@@ -30,6 +31,7 @@ const ControllerDemo = () => {
   const [master, setMaster] = useState(76);
   const [masterMute, setMasterMute] = useState(false);
   const [scene, setScene] = useState("Escena 01 · Prueba");
+  const [connectionPanel, setConnectionPanel] = useState(false);
   const visibleChannels = useMemo(() => {
     if (layer === "1–8") return channels.slice(0, 8);
     if (layer === "9–16") return channels.slice(8, 16);
@@ -53,7 +55,7 @@ const ControllerDemo = () => {
             <div><div className="text-[12px] font-bold tracking-[0.18em]">AUDEANDO</div><div className="text-[9px] tracking-widest text-white/35">CONTROL DIGITAL</div></div>
           </div>
         </div>
-        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><span>SIMULACIÓN · NO CONECTADO · iPad READY</span></div>
+        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><button onClick={() => setConnectionPanel(true)} className="flex items-center gap-2 border border-[#d2a64f]/25 rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] text-[#d9b96f] bg-[#d2a64f]/[0.06]"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"/><span>SIMULACIÓN · NO CONECTADO</span><Wifi size={13}/></button>
         <div className="flex items-center gap-1.5">
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
@@ -141,6 +143,8 @@ const ControllerDemo = () => {
       ) : (
         <section className="flex-1 flex items-center justify-center p-6"><div className="max-w-lg w-full border border-white/10 rounded-xl bg-[#191b1e] p-6 text-center"><div className="mx-auto w-12 h-12 rounded-xl bg-[#d2a64f]/10 text-[#d2a64f] flex items-center justify-center mb-4"><Zap size={20}/></div><h2 className="text-lg font-semibold mb-2">{section}</h2><p className="text-sm text-white/45">Esta sección está preparada en la navegación de AUDEANDO. La implementación funcional se realizará por etapas sobre el protocolo de la MR18.</p><button onClick={()=>setSection("CANALES")} className="mt-4 text-xs text-[#d2a64f]">Volver a la mezcladora</button></div></section>
       )}
+
+      <ConnectionSetupPanel open={connectionPanel} onClose={() => setConnectionPanel(false)} />
 
       {showDetail && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={()=>setShowDetail(false)}>
