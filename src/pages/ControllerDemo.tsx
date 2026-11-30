@@ -15,9 +15,9 @@ type Channel = {
   color: string; level: number; pan: number; muted: boolean; solo: boolean;
 };
 const baseChannels: Channel[] = Array.from({ length: 18 }, (_, i) => ({
-  id: i + 1, name: i < 12 ? `Entrada ${i + 1}` : i === 16 ? "USB Stereo 17/18" : `Aux ${i + 1}`,
-  short: i < 12 ? `CH ${String(i + 1).padStart(2, "0")}` : i === 16 ? "USB L/R" : `AUX ${i + 1}`,
-  type: i < 12 ? "input" : "aux", color: i < 16 ? "#4d9e91" : "#b28a53",
+  id: i + 1, name: i < 12 ? `Entrada ${i + 1}` : i === 16 ? "USB Stereo 17/18" : `Bus ${i - 11}`,
+  short: i < 12 ? `CH ${String(i + 1).padStart(2, "0")}` : i === 16 ? "USB L/R" : `BUS ${i - 11}`,
+  type: i < 12 ? "input" : "aux", color: i < 12 ? "#4d9e91" : "#b28a53",
   level: i === 0 ? 76 : i === 1 ? 69 : 72, pan: 0, muted: false, solo: false,
 }));
 
@@ -96,14 +96,14 @@ const ControllerDemo = () => {
   const disconnectMixer = async () => { if (connectionMode === "real") await disconnectSharedMixer(); else await simulatorSession.disconnect(); };
   const visibleChannels = useMemo(() => {
     if (layer === "1–8") return channels.slice(0, 8);
-    if (layer === "9–16") return channels.slice(8, 16);
-    if (layer === "Aux / USB") return channels.slice(16);
-    return channels;
+    if (layer === "9–12") return channels.slice(8, 12);
+    if (layer === "USB") return channels.filter(channel => channel.id === 17);
+    return channels.filter(channel => channel.id <= 12 || channel.id === 17);
   }, [channels, layer]);
   const update = (id: number, key: "level" | "pan" | "muted" | "solo", value: number | boolean) => {
     setChannels(prev => prev.map(c => c.id === id ? { ...c, [key]: value } : c));
     if (!connected) return;
-    const channel = `input:${id}`;
+    const channel = id === 17 ? "usb:17" : `input:${id}`;
     if (key === "level" && typeof value === "number") void session.sendControl({ channel, control: "fader", value: value / 100 }).catch(() => undefined);
     if (key === "pan" && typeof value === "number") void session.sendControl({ channel, control: "pan", value: (value + 100) / 200 }).catch(() => undefined);
     if (key === "muted" && typeof value === "boolean") void session.sendControl({ channel, control: "mute", value }).catch(() => undefined);
@@ -143,7 +143,7 @@ const ControllerDemo = () => {
         <>
           <div className="h-10 shrink-0 px-3 md:px-5 flex items-center justify-between border-b border-white/[0.06] bg-[#0e1113] gap-2">
             <div className="flex items-center gap-1.5 overflow-x-auto">
-              {["1–8","9–16","Aux / USB","Todos"].map(l => <button key={l} onClick={() => setLayer(l)} className={`px-3 py-1.5 rounded text-[10px] font-medium whitespace-nowrap ${layer===l ? "bg-[#d2a64f]/15 text-[#d9b96f]" : "text-white/40 hover:bg-white/5"}`}><Layers3 size={12} className="inline mr-1.5"/>{l}</button>)}
+              {["1–8","9–12","USB","Todos"].map(l => <button key={l} onClick={() => setLayer(l)} className={`px-3 py-1.5 rounded text-[10px] font-medium whitespace-nowrap ${layer===l ? "bg-[#d2a64f]/15 text-[#d9b96f]" : "text-white/40 hover:bg-white/5"}`}><Layers3 size={12} className="inline mr-1.5"/>{l}</button>)}
             </div>
             <div className="flex items-center gap-2 text-[10px] text-white/35 shrink-0"><span className="hidden sm:inline">Vista</span><button className="p-1.5 hover:bg-white/5 rounded"><SlidersHorizontal size={14}/></button></div>
           </div>
