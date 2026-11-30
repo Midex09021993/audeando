@@ -81,7 +81,7 @@ export default function DelgadoRecords() {
     if (!audio) return;
     try { await audio.play(); setPlaying(true); setNotice("Reproduciendo"); } catch { setNotice("No se pudo reproducir esta fuente. Comprueba el formato o la URL."); }
   };
-  const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false); ;
+  const pause = () => { if (source === "usb" && xr12Connection.state === "connected") { void xr12Session.sendOsc({ address: "/-stat/tape/state", args: [1] }).catch(() => setNotice("No se pudo pausar el USB XR12.")); } audioRef.current?.pause(); setPlaying(false);
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const added = Array.from(files).filter(file => file.type.startsWith("audio/")).map(file => ({ id: crypto.randomUUID(), name: file.name, file, url: URL.createObjectURL(file) }));
