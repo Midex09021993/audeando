@@ -24,7 +24,10 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
-  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");\n  const listingKeyRef = useRef("");\n  const currentPathRef = useRef("");\n  const forceListingRef = useRef(false);
+  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
+  const listingKeyRef = useRef("");
+  const currentPathRef = useRef("");
+  const forceListingRef = useRef(false);
   const connected = connection.state === "connected";
 
   const send = useCallback(async (address: string, args: (string | number)[] = []) => {
@@ -61,7 +64,14 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const handleOsc = useCallback((message: OscMessage) => {
     const value = message.args[0];
     if (message.address === "/-stat/usbmounted") setMounted(Number(value) === 1);
-    else if (message.address === "/-stat/usb/path") {\n      const nextPath = String(value ?? "");\n      if (nextPath !== currentPathRef.current) {\n        currentPathRef.current = nextPath;\n        listingKeyRef.current = "";\n      }\n      setPath(nextPath);\n    }
+    else if (message.address === "/-stat/usb/path") {
+      const nextPath = String(value ?? "");
+      if (nextPath !== currentPathRef.current) {
+        currentPathRef.current = nextPath;
+        listingKeyRef.current = "";
+      }
+      setPath(nextPath);
+    }
     else if (message.address === "/-stat/usb/count") {
       const total = Number(value);
       setCount(total);
