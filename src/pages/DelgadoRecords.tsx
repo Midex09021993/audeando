@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, AudioLines, Disc3, FolderOpen, Globe2, Radio, Usb, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Wifi, RadioTower, Plus, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Xr12UsbPlayer from "@/components/Xr12UsbPlayer";
-import { getSharedMixerSession } from "@/lib/audio-core/shared-session";
+import { getSharedMixerSession, getUsbPlaybackSnapshot, subscribeUsbPlayback, publishUsbPlayback } from "@/lib/audio-core/shared-session";
 import type { ConnectionSnapshot } from "@/lib/audio-core/types";
-import { getUsbPlaybackSnapshot, subscribeUsbPlayback, publishUsbPlayback } from "@/lib/audio-core/shared-session";
 
 type Track = { id: string; name: string; file: File; url: string };
 
