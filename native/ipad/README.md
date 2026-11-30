@@ -6,9 +6,9 @@ This repository includes the SwiftUI/WKWebView shell source for an iPad build. T
 On macOS with Node installed, run from the repository root:
 
 ```bash
-npm ci
+npm install
 npm run build:ipad
-native/ipad/prepare-web.sh
+bash native/ipad/prepare-web.sh
 ```
 
 The generated `native/ipad/web` directory is ignored by Git. Add it to Xcode as a folder reference (blue folder), include it in the app target's Copy Bundle Resources, and keep the folder name `web`.
