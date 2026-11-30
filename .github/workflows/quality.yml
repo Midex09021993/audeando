@@ -28,6 +28,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
+      - name: Python bridge syntax
+        run: python -m py_compile windows-bridge/bridge.py
       - name: ESLint
         run: npm run lint
       - name: TypeScript

@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 HTTP_PORT = int(os.environ.get("AUDEANDO_HTTP_PORT", "8000"))
 WS_PORT = int(os.environ.get("AUDEANDO_WS_PORT", "8765"))
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:8000", "http://127.0.0.1:8000",
+    "http://localhost:5173", "http://127.0.0.1:5173",
+]
+configured_origins = [origin.strip().rstrip("/") for origin in os.environ.get("AUDEANDO_ALLOWED_ORIGINS", "").split(";") if origin.strip()]
+ALLOWED_ORIGINS = list(dict.fromkeys(DEFAULT_ALLOWED_ORIGINS + configured_origins))
 
 class StaticHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs): super().__init__(*args, directory=str(DIST), **kwargs)
@@ -62,8 +68,9 @@ async def main():
     http = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), StaticHandler)
     Thread(target=http.serve_forever, daemon=True).start()
     print(f"Web app: http://0.0.0.0:{HTTP_PORT}")
-    print(f"WebSocket bridge: ws://0.0.0.0:{WS_PORT}")
-    async with serve(websocket_handler, "0.0.0.0", WS_PORT, max_size=2**20): await asyncio.Future()
+    print(f"WebSocket bridge (local PC only): ws://127.0.0.1:{WS_PORT}")
+    print("Allowed WebSocket origins:", ", ".join(ALLOWED_ORIGINS))
+    async with serve(websocket_handler, "127.0.0.1", WS_PORT, max_size=2**20, origins=ALLOWED_ORIGINS): await asyncio.Future()
 
 if __name__ == "__main__":
     try: asyncio.run(main())

@@ -37,7 +37,7 @@ const ControllerDemo = () => {
   const [bridgeUrl, setBridgeUrl] = useState(() => {
     if (typeof window === "undefined") return "ws://127.0.0.1:8765";
     const saved = window.localStorage.getItem("audeando.windowsBridge.url");
-    return saved || `ws://${window.location.hostname || "127.0.0.1"}:8765`;
+    return saved || "ws://127.0.0.1:8765";
   });
   const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
   const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
@@ -114,7 +114,7 @@ const ControllerDemo = () => {
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <button onClick={() => void toggleSimulator()} className={`flex items-center gap-2 border rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] transition-colors ${connected ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-[#d2a64f]/25 text-[#d9b96f] bg-[#d2a64f]/[0.06] hover:bg-[#d2a64f]/[0.12]"}`} aria-label="Conectar o desconectar simulador"><span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`}/><span className="hidden sm:inline">{connected ? (connectionMode === "real" ? "MR18 REAL CONECTADA" : "SIMULADOR CONECTADO") : connection.state === "connecting" ? "CONECTANDO…" : connection.state === "error" ? (connectionMode === "real" ? "ERROR MR18" : "ERROR SIMULADOR") : "SIMULACIÓN · NO CONECTADO"}</span><span className="sm:hidden">{connected ? (connectionMode === "real" ? "MR18 ON" : "SIM ON") : "SIM OFF"}</span><Wifi size={13}/></button><button onClick={() => setConnectionPanel(true)} className="p-2 rounded hover:bg-white/5 text-white/45" aria-label="Información de conexión"><Settings2 size={17}/></button>
+          <button onClick={() => void toggleSimulator()} className={`flex items-center gap-2 border rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] transition-colors ${connected ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-[#d2a64f]/25 text-[#d9b96f] bg-[#d2a64f]/[0.06] hover:bg-[#d2a64f]/[0.12]"}`} aria-label="Conectar o desconectar simulador"><span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`}/><span className="hidden sm:inline">{connected ? (connectionMode === "real" ? "MIXER REAL CONECTADO" : "SIMULADOR CONECTADO") : connection.state === "connecting" ? "CONECTANDO…" : connection.state === "error" ? (connectionMode === "real" ? "ERROR MIXER" : "ERROR SIMULADOR") : "SIMULACIÓN · NO CONECTADO"}</span><span className="sm:hidden">{connected ? (connectionMode === "real" ? "MIXER ON" : "SIM ON") : "SIM OFF"}</span><Wifi size={13}/></button><button onClick={() => setConnectionPanel(true)} className="p-2 rounded hover:bg-white/5 text-white/45" aria-label="Información de conexión"><Settings2 size={17}/></button>
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Más opciones"><MoreHorizontal size={18}/></button>
@@ -122,7 +122,7 @@ const ControllerDemo = () => {
       </header>
 
       <div className="h-8 shrink-0 border-b border-white/10 flex items-center justify-between px-2 md:px-4 bg-[#141619] gap-2">
-        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">18 canales · 6 buses · Main LR</span></div>
+        <div className="flex items-center gap-2 min-w-0"><Radio size={15} className="text-[#d2a64f]"/><span className="text-xs font-medium">MIDAS XR12 / MR18</span><span className="text-[10px] text-white/35 hidden sm:inline">18 canales · 6 buses · Main LR</span></div>
         <div className="flex gap-1 overflow-x-auto">
           {tabs.map(t => <button key={t} onClick={() => setSection(t)} className={`px-3 py-2 text-[10px] font-semibold tracking-wider rounded-sm whitespace-nowrap ${section===t ? "text-[#e2bd71] border-b-2 border-[#d2a64f] bg-white/[0.03]" : "text-white/40 hover:text-white/70"}`}>{t}</button>)}
         </div>

@@ -19,7 +19,7 @@ export default function ConnectionSetupPanel({
   open, onClose, snapshot = { state: "disconnected" }, nativeAvailable = false, bridgeUrl = "", onBridgeUrlChange,
   onConnect, onDisconnect,
 }: Props) {
-  const [host, setHost] = useState("192.168.1.1");
+  const [host, setHost] = useState("192.168.1.14");
   const [port, setPort] = useState("10024");
   const [connecting, setConnecting] = useState(false);
   const [localError, setLocalError] = useState("");
@@ -58,16 +58,16 @@ export default function ConnectionSetupPanel({
         <header className="flex items-center justify-between p-4 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#d2a64f]/10 border border-[#d2a64f]/20 flex items-center justify-center text-[#d2a64f]"><Network size={19}/></div>
-            <div><p className="text-[10px] tracking-widest text-white/40">DELGADO RECORDS · AUDEANDO LINK</p><h2 className="font-semibold">Conexión real con MR18</h2></div>
+            <div><p className="text-[10px] tracking-widest text-white/40">DELGADO RECORDS · AUDEANDO LINK</p><h2 className="font-semibold">Conexión real con consola</h2></div>
           </div>
           <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/5 text-white/50" aria-label="Cerrar"><X size={18}/></button>
         </header>
         <div className="p-4 sm:p-5 space-y-4">
           <div className="rounded-xl border border-[#d2a64f]/20 bg-[#d2a64f]/[0.05] p-3 flex gap-3">
             <Smartphone className="text-[#d2a64f] shrink-0" size={18}/>
-            <div><p className="text-sm font-medium">Windows / navegador · Red local</p><p className="text-xs text-white/50 mt-1">Conecta el PC Windows y la Midas MR18 a la misma red local. En Windows abre AUDEANDO en Chrome. El puerto OSC predeterminado es 10024.</p></div>
+            <div><p className="text-sm font-medium">Windows / navegador · Red local</p><p className="text-xs text-white/50 mt-1">Usa el puente de Windows en el mismo PC que abre AUDEANDO. Desde la web pública, conecta al puente local ws://127.0.0.1:8765. Chrome puede pedir permiso para acceder a la red local. El puerto OSC es 10024.</p></div>
           </div>
-          <label className="space-y-1.5 block"><span className="text-[10px] uppercase tracking-wider text-white/45">Puente Windows (WebSocket)</span><input value={bridgeUrl} onChange={e=>onBridgeUrlChange?.(e.target.value)} placeholder="ws://192.168.1.10:8765" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
+          <label className="space-y-1.5 block"><span className="text-[10px] uppercase tracking-wider text-white/45">Puente local Windows (WebSocket)</span><input value={bridgeUrl} onChange={e=>onBridgeUrlChange?.(e.target.value)} placeholder="ws://127.0.0.1:8765" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
           <div className="grid grid-cols-[1fr_112px] gap-3">
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">IP de la consola</span><input value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.100" inputMode="decimal" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">Puerto OSC</span><input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
@@ -85,13 +85,13 @@ export default function ConnectionSetupPanel({
           {localError && <p role="alert" className="text-xs text-red-300">{localError}</p>}
           <div className="space-y-2 text-xs text-white/45">
             <p className="font-medium text-white/70">Antes de conectar</p>
-            <p><span className="text-[#d2a64f] mr-2">01</span> Revisa la IP en la configuración de red de la MR18.</p>
+            <p><span className="text-[#d2a64f] mr-2">01</span> Revisa la IP de tu consola (XR12 / MR18).</p>
             <p><span className="text-[#d2a64f] mr-2">02</span> Asegúrate de que PC Windows y consola estén en la misma red.</p>
             <p><span className="text-[#d2a64f] mr-2">03</span> Permite Python en el Firewall de Windows para redes privadas si se solicita.</p>
           </div>
-          {connected ? <button onClick={()=>void onDisconnect?.()} className="w-full h-12 rounded-xl border border-red-400/20 bg-red-500/10 text-red-200 font-semibold text-sm">Desconectar consola</button> : <button disabled={busy} onClick={()=>void submit()} className="w-full h-12 rounded-xl bg-gradient-to-b from-[#d9b96f] to-[#b88b3c] text-[#171717] font-semibold text-sm disabled:opacity-60">{busy ? <><Loader2 size={16} className="inline mr-2 animate-spin"/>Conectando…</> : "Conectar MR18"}</button>}
+          {connected ? <button onClick={()=>void onDisconnect?.()} className="w-full h-12 rounded-xl border border-red-400/20 bg-red-500/10 text-red-200 font-semibold text-sm">Desconectar consola</button> : <button disabled={busy} onClick={()=>void submit()} className="w-full h-12 rounded-xl bg-gradient-to-b from-[#d9b96f] to-[#b88b3c] text-[#171717] font-semibold text-sm disabled:opacity-60">{busy ? <><Loader2 size={16} className="inline mr-2 animate-spin"/>Conectando…</> : "Conectar consola"}</button>}
           <button onClick={onClose} className="w-full text-xs text-white/40 hover:text-white/70 py-1">Cerrar</button>
-          <p className="text-[10px] text-center text-white/25">OSC · UDP · WebSocket · Puente Windows</p>
+          <p className="text-[10px] text-center text-white/25">OSC · UDP · WebSocket · Puente local Windows</p>
         </div>
       </section>
     </div>

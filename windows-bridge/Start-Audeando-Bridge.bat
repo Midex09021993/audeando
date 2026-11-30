@@ -16,10 +16,15 @@ echo Installing bridge dependency...
 py -m pip install -r windows-bridge\requirements.txt
 if errorlevel 1 goto failed
 echo.
+set "AUDEANDO_ALLOWED_ORIGINS=http://localhost:8000;http://127.0.0.1:8000;http://localhost:5173;http://127.0.0.1:5173"
+set /p "PUBLIC_ORIGIN=Public AUDEANDO website origin (e.g. https://audeando.example), or Enter for local only: "
+if defined PUBLIC_ORIGIN set "AUDEANDO_ALLOWED_ORIGINS=%AUDEANDO_ALLOWED_ORIGINS%;%PUBLIC_ORIGIN%"
+echo.
 echo Web app: http://localhost:8000
-echo WebSocket: ws://localhost:8765
-echo On iPad, open http://PC-LAN-IP:8000
-echo Keep this window open during the MR18 session.
+echo WebSocket bridge: ws://127.0.0.1:8765 (local PC only)
+echo Public web origin allowed: %PUBLIC_ORIGIN%
+echo Keep this window open while using the mixer.
+start "" "http://localhost:8000/browse"
 py windows-bridge\bridge.py
 goto end
 :failed
