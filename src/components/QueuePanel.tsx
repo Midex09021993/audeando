@@ -139,7 +139,7 @@ const QueuePanel = ({
   };
 
   const addTrack = useCallback((result: YouTubeResult) => {
-    if (isInQueue(result.id)) {
+    if (queue.some((track) => track.id === result.id)) {
       toast.info("Already in queue");
       return;
     }
