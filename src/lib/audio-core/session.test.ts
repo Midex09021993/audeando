@@ -9,7 +9,7 @@ class FakeTransport implements DatagramTransport {
   listener?: DatagramMessageListener;
   sent: Uint8Array[] = [];
   async open(): Promise<void> { this.isOpen = true; }
-  async send(data: Uint8Array): Promise<void> { if (!this.isOpen) throw new Error("closed"); this.sent.push(data); }
+  async send(data: Uint8Array): Promise<void> { if (!this.isOpen) throw new Error("closed"); this.sent.push(data); if (decodeOscMessage(data).address === "/info") queueMicrotask(() => this.emit(encodeOscMessage({ address: "/info", args: ["server", "device", "M-Air", "MR18"] }))); }
   async close(): Promise<void> { this.isOpen = false; }
   subscribe(listener: DatagramMessageListener): () => void { this.listener = listener; return () => { this.listener = undefined; }; }
   emit(data: Uint8Array): void { this.listener?.(data); }
@@ -21,7 +21,6 @@ describe("AudioDeviceSession", () => {
     const session = new AudioDeviceSession(new MR18Adapter(), transport);
     await session.connect({ host: "192.168.1.10" });
     expect(session.connection.state).toBe("connecting");
-    transport.emit(encodeOscMessage({ address: "/info", args: ["server", "device", "M-Air", "MR18"] }));
     expect(session.connection.state).toBe("connected");
     expect(transport.sent.map((packet) => decodeOscMessage(packet).address)).toEqual(["/info", "/xremote"]);
     await session.sendControl({ channel: "input:1", control: "fader", value: 0.5 });
@@ -31,10 +30,16 @@ describe("AudioDeviceSession", () => {
     const transport = new FakeTransport();
     const session = new AudioDeviceSession(new MR18Adapter(), transport);
     await session.connect({ host: "10.0.0.2" });
-    transport.emit(encodeOscMessage({ address: "/info", args: ["server", "device", "M-Air", "MR18"] }));
     transport.emit(new TextEncoder().encode("not osc"));
     transport.emit(encodeOscMessage({ address: "/ch/01/mix/pan", args: [0.5] }));
     expect(session.state.values["input:1:pan"]).toBeCloseTo(0.5);
+  });
+  it("fails instead of claiming connection if the mixer does not answer", async () => {
+    const transport = new FakeTransport();
+    transport.send = async (data: Uint8Array) => { if (!transport.isOpen) throw new Error("closed"); transport.sent.push(data); };
+    const session = new AudioDeviceSession(new MR18Adapter(), transport);
+    await expect(session.connect({ host: "192.168.1.99", timeoutMs: 10 })).rejects.toThrow("did not answer");
+    expect(session.connection.state).toBe("error");
   });
   it("encodes mute as the inverse of channel on", () => {
     const adapter = new MR18Adapter();
