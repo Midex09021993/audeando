@@ -55,8 +55,8 @@ const ControllerDemo = () => {
             <div><div className="text-[12px] font-bold tracking-[0.18em]">AUDEANDO</div><div className="text-[9px] tracking-widest text-white/35">CONTROL DIGITAL</div></div>
           </div>
         </div>
-        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><button onClick={() => setConnectionPanel(true)} className="flex items-center gap-2 border border-[#d2a64f]/25 rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] text-[#d9b96f] bg-[#d2a64f]/[0.06]"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"/><span>SIMULACIÓN · NO CONECTADO</span><Wifi size={13}/></button>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button onClick={() => setConnectionPanel(true)} className="flex items-center gap-2 border border-[#d2a64f]/25 rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] text-[#d9b96f] bg-[#d2a64f]/[0.06] hover:bg-[#d2a64f]/[0.12] transition-colors" aria-label="Configurar conexión con consola"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"/><span className="hidden sm:inline">SIMULACIÓN · NO CONECTADO</span><span className="sm:hidden">NO CONECTADO</span><Wifi size={13}/></button>
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Más opciones"><MoreHorizontal size={18}/></button>
