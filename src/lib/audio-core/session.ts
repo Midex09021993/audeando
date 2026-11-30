@@ -13,7 +13,9 @@ export class AudioDeviceSession {
   private unsubscribeTransport?: () => void;
   private remoteRefreshTimer?: ReturnType<typeof setInterval>;
   private handshakeResolver?: (snapshot: ConnectionSnapshot) => void;
+  private handshakeRejecter?: (error: Error) => void;
   private handshakeTimer?: ReturnType<typeof setTimeout>;
+  private lifecycle = 0;
 
   constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
 
@@ -21,46 +23,82 @@ export class AudioDeviceSession {
   get state(): MixerState { return this.mixerState; }
 
   onConnection(listener: ConnectionListener): () => void {
-    this.connectionListeners.add(listener); listener(this.snapshot);
+    this.connectionListeners.add(listener);
+    listener(this.snapshot);
     return () => this.connectionListeners.delete(listener);
   }
+
   onState(listener: StateListener): () => void {
-    this.stateListeners.add(listener); listener(this.mixerState);
+    this.stateListeners.add(listener);
+    listener(this.mixerState);
     return () => this.stateListeners.delete(listener);
   }
 
   private publishConnection(next: ConnectionSnapshot): void {
-    this.snapshot = next; for (const listener of this.connectionListeners) listener(next);
+    this.snapshot = next;
+    for (const listener of this.connectionListeners) listener(next);
   }
+
   private publishState(): void {
     for (const listener of this.stateListeners) listener(this.mixerState);
   }
 
+  private clearHandshake(): void {
+    if (this.handshakeTimer) clearTimeout(this.handshakeTimer);
+    this.handshakeTimer = undefined;
+    this.handshakeResolver = undefined;
+    this.handshakeRejecter = undefined;
+  }
+
+  private clearRemoteRefresh(): void {
+    if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer);
+    this.remoteRefreshTimer = undefined;
+  }
+
   async connect(options: ConnectionOptions): Promise<void> {
     if (this.snapshot.state === "connecting" || this.snapshot.state === "connected") return;
+    const lifecycle = ++this.lifecycle;
     const port = options.port ?? this.adapter.descriptor.defaultPort ?? 10024;
     this.publishConnection({ state: "connecting", device: this.adapter.descriptor, host: options.host, port });
+
     try {
       this.unsubscribeTransport = this.transport.subscribe((packet) => this.handlePacket(packet));
       await this.transport.open(options.host, port);
+      if (lifecycle !== this.lifecycle) throw new Error("Connection attempt cancelled.");
+
       const handshake = new Promise<ConnectionSnapshot>((resolve, reject) => {
         this.handshakeResolver = resolve;
-        this.handshakeTimer = setTimeout(() => reject(new Error("Mixer did not answer /info. Check network, IP and protocol compatibility.")), options.timeoutMs ?? 2500);
+        this.handshakeRejecter = reject;
+        this.handshakeTimer = setTimeout(
+          () => reject(new Error("Mixer did not answer /info. Check network, IP and protocol compatibility.")),
+          options.timeoutMs ?? 2500,
+        );
       });
+
       await this.transport.send(encodeOscMessage({ address: "/info", args: [] }));
-      await handshake;
+      const confirmed = await handshake;
+      if (lifecycle !== this.lifecycle) throw new Error("Connection attempt cancelled.");
+      if (confirmed.state !== "connected") throw new Error("Mixer handshake was not confirmed.");
+
       await this.transport.send(encodeOscMessage({ address: "/xremote", args: [] }));
-      // X-Air/M-Air remote subscription expires after roughly 10 seconds; refresh at 5 seconds.
+      this.clearHandshake();
       this.remoteRefreshTimer = setInterval(() => {
-        if (this.transport.isOpen) void this.transport.send(encodeOscMessage({ address: "/xremote", args: [] })).catch(() => undefined);
+        if (this.transport.isOpen && this.snapshot.state === "connected") {
+          void this.transport.send(encodeOscMessage({ address: "/xremote", args: [] })).catch(() => undefined);
+        }
       }, 5000);
     } catch (error) {
-      this.handshakeResolver = undefined;
-      if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
-      this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
-      if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
-      await this.transport.close().catch(() => undefined);
-      this.publishConnection({ state: "error", device: this.adapter.descriptor, host: options.host, port, lastError: error instanceof Error ? error.message : String(error) });
+      if (lifecycle === this.lifecycle) {
+        this.clearHandshake();
+        this.unsubscribeTransport?.();
+        this.unsubscribeTransport = undefined;
+        this.clearRemoteRefresh();
+        await this.transport.close().catch(() => undefined);
+        this.publishConnection({
+          state: "error", device: this.adapter.descriptor, host: options.host, port,
+          lastError: error instanceof Error ? error.message : String(error),
+        });
+      }
       throw error;
     }
   }
@@ -71,10 +109,12 @@ export class AudioDeviceSession {
   }
 
   async disconnect(): Promise<void> {
-    this.handshakeResolver = undefined;
-    if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
-    this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
-    if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
+    ++this.lifecycle;
+    this.handshakeRejecter?.(new Error("Connection attempt cancelled."));
+    this.clearHandshake();
+    this.unsubscribeTransport?.();
+    this.unsubscribeTransport = undefined;
+    this.clearRemoteRefresh();
     await this.transport.close();
     this.publishConnection({ state: "disconnected" });
   }
@@ -83,17 +123,23 @@ export class AudioDeviceSession {
     let message;
     try { message = decodeOscMessage(packet); } catch { return; }
     const now = Date.now();
+
     if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
-      const connected = { ...this.snapshot, state: "connected" as const, lastSeenAt: now };
+      const connected: ConnectionSnapshot = { ...this.snapshot, state: "connected", lastSeenAt: now };
       this.publishConnection(connected);
-      this.handshakeResolver?.(connected); this.handshakeResolver = undefined;
-      if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
+      this.handshakeResolver?.(connected);
+      this.clearHandshake();
       return;
     }
+
     const decoded = this.adapter.decodeMessage(message);
     if (!decoded) return;
     const key = `${decoded.channel}:${decoded.control}`;
-    this.mixerState = { deviceId: this.adapter.descriptor.id, updatedAt: now, values: { ...this.mixerState.values, [key]: decoded.value } };
+    this.mixerState = {
+      deviceId: this.adapter.descriptor.id,
+      updatedAt: now,
+      values: { ...this.mixerState.values, [key]: decoded.value },
+    };
     this.publishState();
     this.publishConnection({ ...this.snapshot, lastSeenAt: now });
   }
