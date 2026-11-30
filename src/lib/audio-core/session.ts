@@ -10,7 +10,9 @@ export class AudioDeviceSession {
   private mixerState: MixerState = { updatedAt: 0, values: {} };
   private readonly connectionListeners = new Set<ConnectionListener>();
   private readonly stateListeners = new Set<StateListener>();
-  private readonly oscListeners = new Set<(message: OscMessage) => void>();\n  private readonly diagnosticListeners = new Set<OscDiagnosticListener>();\n  private diagnosticId = 0;
+  private readonly oscListeners = new Set<(message: OscMessage) => void>();
+  private readonly diagnosticListeners = new Set<OscDiagnosticListener>();
+  private diagnosticId = 0;
   private unsubscribeTransport?: () => void;
   private remoteRefreshTimer?: ReturnType<typeof setInterval>;
   private handshakeResolver?: (snapshot: ConnectionSnapshot) => void;
@@ -86,16 +88,21 @@ export class AudioDeviceSession {
         );
       });
 
-      const infoMessage = { address: "/info", args: [] } as const;\n      await this.transport.send(encodeOscMessage(infoMessage));\n      this.publishDiagnostic("tx", infoMessage, "Handshake");
+      const infoMessage = { address: "/info", args: [] } as const;
+      await this.transport.send(encodeOscMessage(infoMessage));
+      this.publishDiagnostic("tx", infoMessage, "Handshake");
       const confirmed = await handshake;
       if (lifecycle !== this.lifecycle) throw new Error("Connection attempt cancelled.");
       if (confirmed.state !== "connected") throw new Error("Mixer handshake was not confirmed.");
 
-      const subscription = { address: "/xremote", args: [] } as const;\n      await this.transport.send(encodeOscMessage(subscription));\n      this.publishDiagnostic("tx", subscription, "Suscripción de estado");
+      const subscription = { address: "/xremote", args: [] } as const;
+      await this.transport.send(encodeOscMessage(subscription));
+      this.publishDiagnostic("tx", subscription, "Suscripción de estado");
       this.clearHandshake();
       this.remoteRefreshTimer = setInterval(() => {
         if (this.transport.isOpen && this.snapshot.state === "connected") {
-          const subscription = { address: "/xremote", args: [] } as const;\n          void this.transport.send(encodeOscMessage(subscription)).then(() => this.publishDiagnostic("tx", subscription, "Keep-alive")).catch(() => undefined);
+          const subscription = { address: "/xremote", args: [] } as const;
+          void this.transport.send(encodeOscMessage(subscription)).then(() => this.publishDiagnostic("tx", subscription, "Keep-alive")).catch(() => undefined);
         }
       }, 5000);
     } catch (error) {
@@ -116,7 +123,10 @@ export class AudioDeviceSession {
 
   async sendControl(control: ControlValue): Promise<void> {
     if (!this.transport.isOpen || this.snapshot.state !== "connected") throw new Error("Mixer is not connected.");
-    for (const message of this.adapter.encodeControl(control)) {\n      await this.transport.send(encodeOscMessage(message));\n      this.publishDiagnostic("tx", message, `${control.channel} · ${control.control}`);\n    }
+    for (const message of this.adapter.encodeControl(control)) {
+      await this.transport.send(encodeOscMessage(message));
+      this.publishDiagnostic("tx", message, `${control.channel} · ${control.control}`);
+    }
   }
 
   async disconnect(): Promise<void> {
@@ -133,7 +143,8 @@ export class AudioDeviceSession {
   private handlePacket(packet: Uint8Array): void {
     let message;
     try { message = decodeOscMessage(packet); } catch { return; }
-    this.publishDiagnostic("rx", message);\n    for (const listener of this.oscListeners) listener(message);
+    this.publishDiagnostic("rx", message);
+    for (const listener of this.oscListeners) listener(message);
     const now = Date.now();
 
     if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
