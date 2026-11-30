@@ -13,10 +13,10 @@ function readString(data: Uint8Array, offset: number): { value: string; next: nu
   return { value, next: Math.ceil((end + 1) / 4) * 4 };
 }
 export function encodeOscMessage(message: OscMessage): Uint8Array {
-  const tags = "," + message.args.map(arg => typeof arg === "string" ? "s" : typeof arg === "boolean" ? "T" : "f").join("");
+  const tags = "," + message.args.map(arg => typeof arg === "string" ? "s" : typeof arg === "boolean" ? "i" : "f").join("");
   const parts: Uint8Array[] = [paddedString(message.address), paddedString(tags)];
   for (const arg of message.args) {
-    if (typeof arg === "string" || typeof arg === "boolean") continue;
+    if (typeof arg === "string") continue;\n    if (typeof arg === "boolean") { const buffer = new ArrayBuffer(4); new DataView(buffer).setInt32(0, arg ? 1 : 0, false); parts.push(new Uint8Array(buffer)); continue; }
     const buffer = new ArrayBuffer(4); new DataView(buffer).setFloat32(0, arg, false); parts.push(new Uint8Array(buffer));
   }
   const total = parts.reduce((sum, part) => sum + part.length, 0);
