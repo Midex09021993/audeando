@@ -53,7 +53,7 @@ const ControllerDemo = () => {
             <div><div className="text-[12px] font-bold tracking-[0.18em]">AUDEANDO</div><div className="text-[9px] tracking-widest text-white/35">CONTROL DIGITAL</div></div>
           </div>
         </div>
-        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><span>SIMULACIÓN · NO CONECTADO</span></div>
+        <div className="hidden sm:flex items-center gap-2 border border-white/10 rounded-full px-3 py-1.5 text-[11px] text-white/55"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"/><span>SIMULACIÓN · NO CONECTADO · iPad READY</span></div>
         <div className="flex items-center gap-1.5">
           <button className="hidden md:flex items-center gap-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-white/65"><Save size={13}/> {scene} <ChevronDown size={12}/></button>
           <button className="p-2 rounded hover:bg-white/5 text-white/55" aria-label="Ajustes"><Settings2 size={17}/></button>
