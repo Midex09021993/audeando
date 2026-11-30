@@ -105,10 +105,15 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       const nextFile = String(value ?? "");
       setTapeFile(nextFile);
       publishUsbPlayback({ file: nextFile });
+      const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
+      const reportedName = normalizeTrackName(nextFile);
+      const matchingEntry = entries.find(entry => !entry.folder && normalizeTrackName(entry.name) === reportedName);
       const pending = pendingSelectionRef.current;
+      if (matchingEntry && !pending) {
+        setSelected(matchingEntry.index);
+        publishUsbPlayback({ selectedIndex: matchingEntry.index, file: nextFile });
+      }
       if (pending && nextFile) {
-        const normalizeTrackName = (name: string) => name.split(/[\\/]/).pop()?.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/~/g, "n").toLowerCase() ?? "";
-        const reportedName = normalizeTrackName(nextFile);
         const requestedName = normalizeTrackName(pending.name);
         if (reportedName === requestedName) {
           setSelected(pending.index);
@@ -127,7 +132,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
     else if (message.address === "/rtn/aux/mix/fader") setUsbLevel(Math.round(Number(value) * 100));
     else if (message.address === "/rtn/aux/mix/on") setUsbMuted(Number(value) === 0);
     else if (message.address === "/rtn/aux/mix/pan") setUsbBalance(Math.round(Number(value) * 100));
-  }, [loadEntries]);
+  }, [loadEntries, entries]);
 
   useEffect(() => {
     setConnection(session.connection);
