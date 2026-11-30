@@ -45,6 +45,18 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
     try { await session.sendOsc({ address: "/info", args: [] }); }
     catch (error) { pingStarted.current = null; setPinging(false); setProbeError(error instanceof Error ? error.message : "No se pudo enviar /info."); }
   };
+  const usbCommand = async (address: string, args: (string | number)[] = [], label: string) => {
+    if (connection.state !== "connected") {
+      setProbeError("XR12 desconectada. Conecta primero desde Control Digital.");
+      return;
+    }
+    setProbeError(null);
+    try {
+      await session.sendOsc({ address, args });
+    } catch (error) {
+      setProbeError(`Falló ${label}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
   const copyLog = async () => {
     const text = entries.map(e => `${time(e.timestamp)} ${e.direction.toUpperCase()} ${e.address} ${JSON.stringify(e.args)}${e.note ? " · "+e.note : ""}`).join("\n");
     try { await navigator.clipboard.writeText(text); } catch { /* clipboard permission may be unavailable */ }
@@ -64,6 +76,10 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
       {(connection.lastError || probeError) && <div className="mx-3 mt-3 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-xs text-red-200">{probeError || connection.lastError}</div>}
       <div className="flex flex-wrap gap-2 px-3 py-3 border-b border-white/10">
         <button onClick={()=>connection.state==="connected" ? void probe() : onOpenConnection()} disabled={pinging} className="rounded-lg bg-[#d2a64f] px-3 py-2 text-xs font-semibold text-[#171717] disabled:opacity-40"><Clock3 size={13} className="inline mr-1.5"/>{pinging?"Esperando respuesta…":connection.state==="connected"?"Probar respuesta OSC (/info)":"Conectar XR12"}</button>
+        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [], "consulta estado USB")} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5">Consultar USB</button>
+        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [2], "PLAY USB")} className="rounded-lg border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300 hover:bg-emerald-500/10">PLAY USB</button>
+        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [1], "PAUSE USB")} className="rounded-lg border border-amber-500/30 px-3 py-2 text-xs text-amber-300 hover:bg-amber-500/10">PAUSE USB</button>
+        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [0], "STOP USB")} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10">STOP USB</button>
         <button onClick={()=>setEntries([])} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Trash2 size={13} className="inline mr-1.5"/>Limpiar registro</button>
         <button onClick={()=>void copyLog()} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Copy size={13} className="inline mr-1.5"/>Copiar log</button>
         <span className="ml-auto self-center text-[10px] text-white/30">TX = enviado · RX = recibido</span>
