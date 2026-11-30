@@ -24,7 +24,7 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
   const [usbMuted, setUsbMuted] = useState(false);
   const [usbBalance, setUsbBalance] = useState(50);
   const [error, setError] = useState("");
-  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");
+  const [commandStatus, setCommandStatus] = useState("Listo · esperando comando USB");\n  const pendingSelectionRef = useRef<{ index: number; name: string } | null>(null);
   const [diagnostics, setDiagnostics] = useState<OscDiagnosticEntry[]>([]);
   const listingKeyRef = useRef("");
   const currentPathRef = useRef("");
@@ -103,7 +103,19 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
       const nextFile = String(value ?? "");
       setTapeFile(nextFile);
       publishUsbPlayback({ file: nextFile });
-      if (nextFile) setCommandStatus(`XR12 informa pista: ${nextFile}`);
+      const pending = pendingSelectionRef.current;
+      if (pending && nextFile) {
+        const reportedName = nextFile.split(/[\\/]/).pop()?.toLowerCase() ?? "";
+        const requestedName = pending.name.toLowerCase();
+        if (reportedName === requestedName || reportedName.includes(requestedName) || requestedName.includes(reportedName)) {
+          setSelected(pending.index);
+          publishUsbPlayback({ selectedIndex: pending.index, file: nextFile });
+          setCommandStatus(`Pista confirmada por XR12 · ${pending.name}`);
+          pendingSelectionRef.current = null;
+        } else {
+          setCommandStatus(`Esperando confirmación de ${pending.name} · XR12 informa ${nextFile}`);
+        }
+      } else if (nextFile) setCommandStatus(`XR12 informa pista: ${nextFile}`);
     } else if (message.address === "/-stat/tape/etime") {
       const nextElapsed = Number(value);
       setElapsed(nextElapsed);
@@ -141,17 +153,20 @@ export default function Xr12UsbPlayer({ session }: { session: AudioDeviceSession
         await send("/-stat/usb/count");
         setCommandStatus("Solicitud de carpeta enviada · esperando respuesta OSC");
       } else {
+        // Don't mark the row selected until the XR12 reports the requested file.
+        pendingSelectionRef.current = { index: entry.index, name: entry.name };
+        setCommandStatus(`Solicitando selección · ${entry.name}`);
         await send("/-action/recselect", [entry.index]);
-        setSelected(entry.index);
-        publishUsbPlayback({ selectedIndex: entry.index });
-        setCommandStatus(`Selección/ejecución enviada (${entry.index}) · consultando confirmación…`);
-        // Give the XR12 time to activate the selected USB file before querying its state.
-        await new Promise(resolve => window.setTimeout(resolve, 180));
-        await Promise.all([
-          send("/-stat/tape/state"),
-          send("/-stat/tape/file"),
-          send("/-stat/tape/etime"),
-        ]);
+        await new Promise(resolve => window.setTimeout(resolve, 350));
+        await send("/-stat/tape/file");
+        await send("/-stat/tape/state");
+        await send("/-stat/tape/etime");
+        window.setTimeout(() => {
+          if (pendingSelectionRef.current?.index === entry.index) {
+            setCommandStatus(`La XR12 no confirmó ${entry.name}. Actualiza biblioteca o vuelve a seleccionarla.`);
+            pendingSelectionRef.current = null;
+          }
+        }, 1800);
       }
     } catch (e) { const message = e instanceof Error ? e.message : "No se pudo enviar el comando."; setError(message); setCommandStatus(`Error al enviar comando: ${message}`); }
   };
