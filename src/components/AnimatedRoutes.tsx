@@ -3,6 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import PageTransition from "./PageTransition";
 import Landing from "@/pages/Landing";
 import ControllerDemo from "@/pages/ControllerDemo";
+import ControllerErrorBoundary from "./ControllerErrorBoundary";
 import AllRooms from "@/pages/AllRooms";
 import MyRooms from "@/pages/MyRooms";
 import Playlists from "@/pages/Playlists";
@@ -31,7 +32,9 @@ const AnimatedRoutes = () => {
           path="/browse"
           element={
             <PageTransition>
-              <ControllerDemo />
+              <ControllerErrorBoundary>
+                <ControllerDemo />
+              </ControllerErrorBoundary>
             </PageTransition>
           }
         />
