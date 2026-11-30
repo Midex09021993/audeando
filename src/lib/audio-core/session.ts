@@ -12,6 +12,8 @@ export class AudioDeviceSession {
   private readonly stateListeners = new Set<StateListener>();
   private unsubscribeTransport?: () => void;
   private remoteRefreshTimer?: ReturnType<typeof setInterval>;
+  private handshakeResolver?: (snapshot: ConnectionSnapshot) => void;
+  private handshakeTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
 
@@ -41,13 +43,20 @@ export class AudioDeviceSession {
     try {
       this.unsubscribeTransport = this.transport.subscribe((packet) => this.handlePacket(packet));
       await this.transport.open(options.host, port);
+      const handshake = new Promise<ConnectionSnapshot>((resolve, reject) => {
+        this.handshakeResolver = resolve;
+        this.handshakeTimer = setTimeout(() => reject(new Error("Mixer did not answer /info. Check network, IP and protocol compatibility.")), options.timeoutMs ?? 2500);
+      });
       await this.transport.send(encodeOscMessage({ address: "/info", args: [] }));
+      await handshake;
       await this.transport.send(encodeOscMessage({ address: "/xremote", args: [] }));
       // X-Air/M-Air remote subscription expires after roughly 10 seconds; refresh at 5 seconds.
       this.remoteRefreshTimer = setInterval(() => {
         if (this.transport.isOpen) void this.transport.send(encodeOscMessage({ address: "/xremote", args: [] })).catch(() => undefined);
       }, 5000);
     } catch (error) {
+      this.handshakeResolver = undefined;
+      if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
       this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
       if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
       await this.transport.close().catch(() => undefined);
@@ -62,6 +71,8 @@ export class AudioDeviceSession {
   }
 
   async disconnect(): Promise<void> {
+    this.handshakeResolver = undefined;
+    if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
     this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
     if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
     await this.transport.close();
@@ -73,7 +84,10 @@ export class AudioDeviceSession {
     try { message = decodeOscMessage(packet); } catch { return; }
     const now = Date.now();
     if (message.address === "/info" || message.address === "/xinfo" || message.address === "/status") {
-      this.publishConnection({ ...this.snapshot, state: "connected", lastSeenAt: now });
+      const connected = { ...this.snapshot, state: "connected" as const, lastSeenAt: now };
+      this.publishConnection(connected);
+      this.handshakeResolver?.(connected); this.handshakeResolver = undefined;
+      if (this.handshakeTimer) clearTimeout(this.handshakeTimer); this.handshakeTimer = undefined;
       return;
     }
     const decoded = this.adapter.decodeMessage(message);
