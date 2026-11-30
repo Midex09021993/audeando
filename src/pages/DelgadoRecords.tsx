@@ -50,7 +50,7 @@ async function convertToXr12Wav(file: File): Promise<File> {
       view.setInt16(offset + 2, r < 0 ? r * 32768 : r * 32767, true);
       offset += 4;
     }
-    const baseName = file.name.replace(/\\.[^.]+$/, "") || "audio";
+    const baseName = file.name.split(".").slice(0, -1).join(".") || file.name;
     return new File([wav], `${baseName}_XR12.wav`, { type: "audio/wav", lastModified: Date.now() });
   } finally {
     await context.close().catch(() => undefined);
