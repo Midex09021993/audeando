@@ -81,7 +81,7 @@ export default function ConnectionSetupPanel({
             {snapshot.lastError && <p className="mt-2 text-xs text-red-300/80">{snapshot.lastError}</p>}
             <p className="mt-2 text-xs text-white/40">El enlace se confirma mediante respuesta OSC /info. No se marca como conectado solo por abrir el socket.</p>
           </div>
-          {!nativeAvailable && <div className="rounded-lg border border-amber-400/20 bg-amber-400/[0.06] p-3 text-xs text-amber-100/70 leading-relaxed"><Wifi size={14} className="inline mr-1.5"/>Puente nativo UDP no detectado. La PWA/web no puede abrir sockets UDP directamente. Esta interfaz ya está preparada para el puente de la futura app nativa iPad.</div>}
+          {!nativeAvailable && <div className="rounded-lg border border-amber-400/20 bg-amber-400/[0.06] p-3 text-xs text-amber-100/70 leading-relaxed"><Wifi size={14} className="inline mr-1.5"/>El puente Windows retransmite OSC/UDP entre esta interfaz y la MR18. Mantén el PC encendido y en la misma red.</div>}
           {localError && <p role="alert" className="text-xs text-red-300">{localError}</p>}
           <div className="space-y-2 text-xs text-white/45">
             <p className="font-medium text-white/70">Antes de conectar</p>
