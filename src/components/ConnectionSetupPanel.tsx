@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Network, Smartphone, Wifi, X, Loader2, Radio } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Network, Smartphone, Wifi, X, Loader2, Radio, Search } from "lucide-react";
 import type { ConnectionSnapshot } from "@/lib/audio-core/types";
 
 type Props = {
@@ -23,6 +23,9 @@ export default function ConnectionSetupPanel({
   const [port, setPort] = useState("10024");
   const [connecting, setConnecting] = useState(false);
   const [localError, setLocalError] = useState("");
+  const [discovering, setDiscovering] = useState(false);
+  const [discovered, setDiscovered] = useState<Array<{ip:string; model:string; name:string; version:string}>>([]);
+  const [discoveryError, setDiscoveryError] = useState("");
 
   useEffect(() => {
     if (!open || typeof window === "undefined") return;
@@ -35,6 +38,30 @@ export default function ConnectionSetupPanel({
   const busy = connecting || snapshot.state === "connecting";
   const validHost = /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(host.trim());
   const validPort = Number(port) > 0 && Number(port) <= 65535 && Number.isInteger(Number(port));
+
+  const discover = async () => {
+    setDiscovering(true); setDiscoveryError(""); setDiscovered([]);
+    try {
+      const url = bridgeUrl.trim() || "ws://127.0.0.1:8765";
+      const socket = new WebSocket(url);
+      const results = await new Promise<Array<{ip:string; model:string; name:string; version:string}>>((resolve, reject) => {
+        const timeout = window.setTimeout(() => { socket.close(); reject(new Error("La búsqueda agotó el tiempo. Verifica que AUDEANDO Windows Link esté abierto.")); }, 6000);
+        socket.onopen = () => socket.send(JSON.stringify({ type: "discover" }));
+        socket.onerror = () => { window.clearTimeout(timeout); reject(new Error("No se pudo conectar al puente Windows.")); };
+        socket.onmessage = (event) => {
+          if (typeof event.data !== "string") return;
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "discovered") { window.clearTimeout(timeout); socket.close(); resolve(msg.mixers || []); }
+            else if (msg.type === "error") { window.clearTimeout(timeout); socket.close(); reject(new Error(msg.error || "Error de búsqueda.")); }
+          } catch { /* ignore malformed messages */ }
+        };
+      });
+      setDiscovered(results);
+      if (!results.length) setDiscoveryError("No se encontraron consolas. Comprueba que estén encendidas y en la misma red.");
+    } catch (error) { setDiscoveryError(error instanceof Error ? error.message : "No se pudo buscar consolas."); }
+    finally { setDiscovering(false); }
+  };
 
   const submit = async () => {
     setLocalError("");
@@ -68,6 +95,9 @@ export default function ConnectionSetupPanel({
             <div><p className="text-sm font-medium">Windows / navegador · Red local</p><p className="text-xs text-white/50 mt-1">Usa el puente de Windows en el mismo PC que abre AUDEANDO. Desde la web pública, conecta al puente local ws://127.0.0.1:8765. Chrome puede pedir permiso para acceder a la red local. El puerto OSC es 10024.</p></div>
           </div>
           <label className="space-y-1.5 block"><span className="text-[10px] uppercase tracking-wider text-white/45">Puente local Windows (WebSocket)</span><input value={bridgeUrl} onChange={e=>onBridgeUrlChange?.(e.target.value)} placeholder="ws://127.0.0.1:8765" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
+          <button type="button" onClick={()=>void discover()} disabled={discovering || connected} className="w-full h-10 rounded-lg border border-[#d2a64f]/30 bg-[#d2a64f]/[0.06] text-[#d2a64f] text-xs font-medium disabled:opacity-50">{discovering ? <><Loader2 size={14} className="inline mr-2 animate-spin"/>Buscando en la red…</> : <><Search size={14} className="inline mr-2"/>Buscar consolas en la red</>}</button>
+          {discovered.length > 0 && <div className="rounded-lg border border-white/10 bg-[#121416] p-2 space-y-1"><p className="text-[10px] uppercase tracking-wider text-white/40 px-1">Consolas encontradas</p>{discovered.map((mixer)=> <button key={mixer.ip} type="button" onClick={()=>{setHost(mixer.ip);setDiscoveryError("");}} className="w-full flex items-center gap-2 text-left rounded-md px-2 py-2 hover:bg-white/5 border border-transparent hover:border-[#d2a64f]/20"><Radio size={15} className="text-[#d2a64f] shrink-0"/><span className="flex-1 min-w-0"><span className="block text-xs text-white/85">{mixer.name || mixer.model || "X-Air / M-Air"}</span><span className="block text-[10px] text-white/45">{mixer.ip}{mixer.version ? " · "+mixer.version : ""}</span></span><span className="text-[10px] text-[#d2a64f]">{mixer.model}</span></button>)}</div>}
+          {discoveryError && <p className="text-xs text-amber-200/70">{discoveryError}</p>}
           <div className="grid grid-cols-[1fr_112px] gap-3">
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">IP de la consola</span><input value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.100" inputMode="decimal" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>
             <label className="space-y-1.5"><span className="text-[10px] uppercase tracking-wider text-white/45">Puerto OSC</span><input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" className="w-full rounded-lg border border-white/10 bg-[#111315] px-3 py-3 text-sm text-white outline-none focus:border-[#d2a64f]/50"/></label>

@@ -30,6 +30,59 @@ class StaticHandler(SimpleHTTPRequestHandler):
         super().do_GET()
     def log_message(self, fmt, *args): print("[HTTP]", fmt % args)
 
+def osc_string(value: str) -> bytes:
+    raw = value.encode("utf-8") + b"\\0"
+    return raw + b"\\0" * ((4 - len(raw) % 4) % 4)
+
+def osc_discovery_packet() -> bytes:
+    return osc_string("/xinfo") + osc_string(",")
+
+def parse_osc_string(data: bytes, offset: int):
+    end = data.find(b"\\0", offset)
+    if end < 0: raise ValueError("Invalid OSC string")
+    value = data[offset:end].decode("utf-8", errors="replace")
+    next_offset = end + 1
+    next_offset += (4 - (next_offset % 4)) % 4
+    return value, next_offset
+
+def parse_xinfo(data: bytes):
+    try:
+        address, offset = parse_osc_string(data, 0)
+        if address not in ("/xinfo", "/info"): return None
+        tags, offset = parse_osc_string(data, offset)
+        values = []
+        for tag in tags[1:]:
+            if tag == "s":
+                value, offset = parse_osc_string(data, offset); values.append(value)
+            elif tag in ("i", "f"): offset += 4
+            elif tag in ("h", "d"): offset += 8
+            elif tag == "b":
+                size = int.from_bytes(data[offset:offset+4], "big"); offset += 4 + size + ((4-size%4)%4)
+            else: break
+        return values
+    except Exception:
+        return None
+
+class DiscoveryProtocol(asyncio.DatagramProtocol):
+    def __init__(self): self.mixers = {}
+    def datagram_received(self, data, addr):
+        values = parse_xinfo(data)
+        if values is None: return
+        model = next((v for v in values if any(code in v.upper() for code in ("XR12","XR16","XR18","MR12","MR16","MR18","X18"))), "X-Air / M-Air")
+        name = next((v for v in values if v and v != model and v not in ("X-AIR","M-AIR")), model)
+        version = next((v for v in values if v.lower().startswith("v") or (v.count(".") >= 1 and v.replace(".","").isdigit())), "")
+        self.mixers[addr[0]] = {"ip": addr[0], "model": model, "name": name, "version": version}
+
+async def discover_mixers(timeout: float = 2.4):
+    loop = asyncio.get_running_loop()
+    protocol = DiscoveryProtocol()
+    transport, _ = await loop.create_datagram_endpoint(lambda: protocol, local_addr=("0.0.0.0", 0))
+    transport.set_broadcast(True)
+    transport.sendto(osc_discovery_packet(), ("255.255.255.255", 10024))
+    await asyncio.sleep(timeout)
+    transport.close()
+    return sorted(protocol.mixers.values(), key=lambda item: item["ip"])
+
 class OscRelay(asyncio.DatagramProtocol):
     def __init__(self, websocket): self.websocket = websocket
     def datagram_received(self, data, addr): asyncio.create_task(self.websocket.send(data))
@@ -41,6 +94,10 @@ async def websocket_handler(websocket):
         first = await asyncio.wait_for(websocket.recv(), timeout=10)
         if not isinstance(first, str): raise ValueError("Expected bridge configuration JSON.")
         config = json.loads(first)
+        if config.get("type") == "discover":
+            mixers = await discover_mixers()
+            await websocket.send(json.dumps({"type":"discovered","mixers":mixers}))
+            return
         if config.get("type") != "connect": raise ValueError("Invalid bridge handshake.")
         host = str(config.get("host", "")); port = int(config.get("port", 10024))
         import ipaddress
