@@ -11,6 +11,7 @@ export class AudioDeviceSession {
   private readonly connectionListeners = new Set<ConnectionListener>();
   private readonly stateListeners = new Set<StateListener>();
   private unsubscribeTransport?: () => void;
+  private remoteRefreshTimer?: ReturnType<typeof setInterval>;
 
   constructor(private readonly adapter: DeviceAdapter, private readonly transport: DatagramTransport) {}
 
@@ -42,11 +43,13 @@ export class AudioDeviceSession {
       await this.transport.open(options.host, port);
       await this.transport.send(encodeOscMessage({ address: "/info", args: [] }));
       await this.transport.send(encodeOscMessage({ address: "/xremote", args: [] }));
-      // X-Air/M-Air uses a 10-second remote subscription lease. Refresh is delegated
-      // to the native transport integration in the next stage.
-      this.publishConnection({ state: "connected", device: this.adapter.descriptor, host: options.host, port, lastSeenAt: Date.now() });
+      // X-Air/M-Air remote subscription expires after roughly 10 seconds; refresh at 5 seconds.
+      this.remoteRefreshTimer = setInterval(() => {
+        if (this.transport.isOpen) void this.transport.send(encodeOscMessage({ address: "/xremote", args: [] })).catch(() => undefined);
+      }, 5000);
     } catch (error) {
       this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
+      if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
       await this.transport.close().catch(() => undefined);
       this.publishConnection({ state: "error", device: this.adapter.descriptor, host: options.host, port, lastError: error instanceof Error ? error.message : String(error) });
       throw error;
@@ -60,6 +63,7 @@ export class AudioDeviceSession {
 
   async disconnect(): Promise<void> {
     this.unsubscribeTransport?.(); this.unsubscribeTransport = undefined;
+    if (this.remoteRefreshTimer) clearInterval(this.remoteRefreshTimer); this.remoteRefreshTimer = undefined;
     await this.transport.close();
     this.publishConnection({ state: "disconnected" });
   }
