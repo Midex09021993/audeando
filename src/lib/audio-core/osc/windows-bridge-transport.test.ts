@@ -21,7 +21,7 @@ describe("WindowsBridgeDatagramTransport", () => {
     const listener = vi.fn();
     transport.subscribe(listener);
     const opening = transport.open("192.168.1.20",10024);
-    await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
     const socket = (transport as unknown as {socket: FakeWebSocket}).socket;
     expect(socket.sent[0]).toBe(JSON.stringify({type:"connect",host:"192.168.1.20",port:10024}));
     socket.onmessage?.({data:JSON.stringify({type:"ready"})});
