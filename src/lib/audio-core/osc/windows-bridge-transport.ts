@@ -25,7 +25,7 @@ export class WindowsBridgeDatagramTransport implements DatagramTransport {
         if (this.readyTimer) clearTimeout(this.readyTimer);
         this.readyTimer = undefined;
         this.openReject = undefined;
-        error ? reject(error) : resolve();
+        if (error) reject(error);\n        else resolve();
       };
       this.openReject = finish;
       this.readyTimer = setTimeout(() => finish(new Error("Windows bridge did not respond. Check that it is running and reachable.")), 5000);
