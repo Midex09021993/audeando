@@ -76,10 +76,9 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
       {(connection.lastError || probeError) && <div className="mx-3 mt-3 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-xs text-red-200">{probeError || connection.lastError}</div>}
       <div className="flex flex-wrap gap-2 px-3 py-3 border-b border-white/10">
         <button onClick={()=>connection.state==="connected" ? void probe() : onOpenConnection()} disabled={pinging} className="rounded-lg bg-[#d2a64f] px-3 py-2 text-xs font-semibold text-[#171717] disabled:opacity-40"><Clock3 size={13} className="inline mr-1.5"/>{pinging?"Esperando respuesta…":connection.state==="connected"?"Probar respuesta OSC (/info)":"Conectar XR12"}</button>
-        <button onClick={()=>void usbCommand("/-stat/tape/state", [], "consulta estado USB")} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5">Consultar USB</button>
-        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [2], "PLAY USB")} className="rounded-lg border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300 hover:bg-emerald-500/10">PLAY USB</button>
-        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [1], "PAUSE USB")} className="rounded-lg border border-amber-500/30 px-3 py-2 text-xs text-amber-300 hover:bg-amber-500/10">PAUSE USB</button>
-        <button onClick={()=>void usbCommand("/ -stat/tape/state".replace("/ ","/"), [0], "STOP USB")} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10">STOP USB</button>
+        <button onClick={()=>void usbCommand("/-stat/tape/state", [], "consulta estado USB")} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5">Consultar estado USB</button>
+        <button onClick={()=>void usbCommand("/-action/playtrack", [-1], "pista anterior")} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Pista anterior</button>
+        <button onClick={()=>void usbCommand("/-action/playtrack", [1], "pista siguiente")} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/65 hover:bg-white/5">Pista siguiente</button>
         <button onClick={()=>setEntries([])} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Trash2 size={13} className="inline mr-1.5"/>Limpiar registro</button>
         <button onClick={()=>void copyLog()} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/55 hover:bg-white/5"><Copy size={13} className="inline mr-1.5"/>Copiar log</button>
         <span className="ml-auto self-center text-[10px] text-white/30">TX = enviado · RX = recibido</span>
@@ -93,7 +92,7 @@ export default function OscDiagnosticPanel({ open, onClose, onOpenConnection, se
           </div>)}
         </div>}
       </div>
-      <footer className="px-4 py-2 border-t border-white/10 text-[10px] text-white/30">Diagnóstico local · No envía comandos de mezcla salvo la prueba /info · No modifica niveles</footer>
+      <footer className="px-4 py-2 border-t border-white/10 text-[10px] text-white/30">Diagnóstico local · Consulta estado USB y navegación de pistas; no modifica niveles ni mezcla</footer>
     </section>
   </div>;
 }
