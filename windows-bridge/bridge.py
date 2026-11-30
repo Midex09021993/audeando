@@ -31,14 +31,14 @@ class StaticHandler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args): print("[HTTP]", fmt % args)
 
 def osc_string(value: str) -> bytes:
-    raw = value.encode("utf-8") + b"\\0"
-    return raw + b"\\0" * ((4 - len(raw) % 4) % 4)
+    raw = value.encode("utf-8") + b"\0"
+    return raw + b"\0" * ((4 - len(raw) % 4) % 4)
 
 def osc_discovery_packet() -> bytes:
     return osc_string("/xinfo") + osc_string(",")
 
 def parse_osc_string(data: bytes, offset: int):
-    end = data.find(b"\\0", offset)
+    end = data.find(b"\0", offset)
     if end < 0: raise ValueError("Invalid OSC string")
     value = data[offset:end].decode("utf-8", errors="replace")
     next_offset = end + 1
