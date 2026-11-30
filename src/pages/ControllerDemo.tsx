@@ -177,8 +177,8 @@ const ControllerDemo = () => {
                     </div>
                     <div className="w-[14px] shrink-0 flex flex-col-reverse gap-[2px] rounded-[3px] bg-[#070809] border border-white/[0.07] p-[2px] overflow-hidden shadow-inner" aria-label="Medidor de señal de demostración; verde normal, amarillo alto, rojo pico" title="Medidor de demostración: verde normal · amarillo alto · rojo pico">
                       {Array.from({length:24},(_,n)=>{
-                        const level=channel.muted?0:Math.max(1,Math.min(22,Math.floor((channel.id*3+channel.level*0.2)%23)));
-                        const active=n<level; const color=n>=21?"#f05b50":n>=17?"#d9b44c":"#42b69a";
+                        const level=channel.muted?0:Math.max(0,Math.min(24,Math.round((channel.level/100)*17 + ((channel.id*7)%5))));
+                        const active=n<level; const color=n>=21?"#ef6259":n>=17?"#e0b64e":"#48b99b";
                         return <span key={n} className="flex-1 min-h-[1px] rounded-[1px]" style={{background:active?color:"#222729",opacity:active?1:0.48,boxShadow:active&&n>=21?"0 0 4px #f05b50":active&&n>=17?"0 0 3px #d9b44c":"none"}}/>;
                       })}
                     </div>
