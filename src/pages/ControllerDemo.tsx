@@ -35,9 +35,20 @@ const ControllerDemo = () => {
   const [scene, setScene] = useState("Escena 01 · Prueba");
   const [connectionPanel, setConnectionPanel] = useState(false);
   const [bridgeUrl, setBridgeUrl] = useState(() => {
-    if (typeof window === "undefined") return "ws://127.0.0.1:8765";
+    const defaultUrl = "ws://127.0.0.1:8765";
+    if (typeof window === "undefined") return defaultUrl;
     const saved = window.localStorage.getItem("audeando.windowsBridge.url");
-    return saved || "ws://127.0.0.1:8765";
+    if (!saved) return defaultUrl;
+    try {
+      const parsed = new URL(saved);
+      // The bridge is local to this PC. Never reuse a stale public-host URL
+      // (ws://audeando.lovable.app:8765 is blocked by HTTPS mixed-content rules).
+      if (parsed.protocol === "ws:" && ["127.0.0.1", "localhost"].includes(parsed.hostname) && parsed.port === "8765") {
+        return saved;
+      }
+    } catch { /* Reset malformed/stale settings to the local bridge. */ }
+    window.localStorage.setItem("audeando.windowsBridge.url", defaultUrl);
+    return defaultUrl;
   });
   const [connectionMode, setConnectionMode] = useState<"simulator" | "real">("simulator");
   const [connection, setConnection] = useState<ConnectionSnapshot>({ state: "disconnected" });
