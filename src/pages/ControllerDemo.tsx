@@ -148,10 +148,10 @@ const ControllerDemo = () => {
             <div className="flex items-center gap-2 text-[10px] text-white/35 shrink-0"><span className="hidden sm:inline">Vista</span><button className="p-1.5 hover:bg-white/5 rounded"><SlidersHorizontal size={14}/></button></div>
           </div>
 
-          <main className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden p-2 md:p-3 bg-[radial-gradient(ellipse_at_top,#1a2022_0%,#0b0d0f_60%)]">
-            <div className="h-full min-h-0 flex min-w-max gap-2.5 pb-1">
+          <main className="flex-1 min-h-0 overflow-x-auto xl:overflow-x-hidden overflow-y-hidden p-2 md:p-3 bg-[radial-gradient(ellipse_at_top,#1a2022_0%,#0b0d0f_60%)]">
+            <div className="h-full min-h-0 flex min-w-max gap-2.5 pb-1 xl:grid xl:grid-cols-[repeat(14,minmax(0,1fr))] xl:min-w-0 xl:w-full xl:gap-1 xl:pb-0">
               {visibleChannels.map(channel => (
-                <div key={channel.id} className={`w-[116px] sm:w-[128px] xl:w-[136px] shrink-0 h-full min-h-0 flex flex-col rounded-xl border overflow-hidden transition-all shadow-[0_10px_24px_#0003] ${selected===channel.id-1 ? "border-[#d2a64f]/45 bg-gradient-to-b from-[#252a2b] via-[#1c2123] to-[#15191b] ring-1 ring-[#d2a64f]/10" : "border-white/[0.07] bg-gradient-to-b from-[#202526] via-[#191e20] to-[#141819] hover:border-white/[0.14]"}`}>
+                <div key={channel.id} className={`w-[116px] sm:w-[128px] xl:w-auto xl:min-w-0 shrink-0 h-full min-h-0 flex flex-col rounded-xl border overflow-hidden transition-all shadow-[0_10px_24px_#0003] ${selected===channel.id-1 ? "border-[#d2a64f]/45 bg-gradient-to-b from-[#252a2b] via-[#1c2123] to-[#15191b] ring-1 ring-[#d2a64f]/10" : "border-white/[0.07] bg-gradient-to-b from-[#202526] via-[#191e20] to-[#141819] hover:border-white/[0.14]"}`}>
                   <button onClick={() => {setSelected(channel.id-1);setShowDetail(true);}} className="h-10 shrink-0 px-1 border-b border-white/[0.07] flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.025]">
                     <span className="text-[9px] tracking-wider text-white/35">{channel.short}</span>
                     <span className="text-[11px] font-semibold truncate max-w-full">{channel.name}</span>
@@ -194,7 +194,7 @@ const ControllerDemo = () => {
                   </div>
                 </div>
               ))}
-              <div className="w-[88px] sm:w-[96px] xl:w-[104px] h-full min-h-0 flex flex-col border border-[#d2a64f]/30 rounded-xl bg-gradient-to-b from-[#28231a] to-[#171512] overflow-hidden shadow-[0_12px_30px_#0005]">
+              <div className="w-[88px] sm:w-[96px] xl:w-auto xl:min-w-0 h-full min-h-0 flex flex-col border border-[#d2a64f]/30 rounded-xl bg-gradient-to-b from-[#28231a] to-[#171512] overflow-hidden shadow-[0_12px_30px_#0005]">
                 <div className="h-9 shrink-0 flex flex-col items-center justify-center border-b border-white/[0.07]"><span className="text-[9px] text-[#d2a64f]/60 tracking-wider">MASTER</span><span className="text-xs font-semibold">MAIN LR</span></div>
                 <div className="h-6 shrink-0 flex justify-center py-0.5 border-b border-white/[0.06]"><button onClick={()=>setMasterMute(!masterMute)} className={`w-16 h-6 rounded text-[9px] font-bold ${masterMute?"bg-red-500":"bg-[#282b2e] text-white/55"}`}>MUTE</button></div>
                 <div className="h-4 shrink-0 py-0.5 flex justify-center"><div className="flex gap-[2px] h-2 items-end">{Array.from({length:12},(_,n)=><div key={n} className="w-[3px] rounded-[1px]" style={{height:`${30+n*5}%`,background:n<8?"#4c9a8b":n<10?"#b5aa53":"#c95f4e"}}/>)}</div></div>
