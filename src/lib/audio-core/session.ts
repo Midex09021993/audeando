@@ -49,7 +49,7 @@ export class AudioDeviceSession {
     return () => this.diagnosticListeners.delete(listener);
   }
 
-  private publishDiagnostic(direction: "tx" | "rx", message: OscMessage, note?: string): void {
+  private packetDiagnostic(message: OscMessage, packet: Uint8Array, label: string): string {\n    const hex = Array.from(packet, byte => byte.toString(16).padStart(2, "0")).join(" ");\n    const typetags = "," + message.args.map(arg => typeof arg === "string" ? "s" : typeof arg === "boolean" || message.address === "/-action/recselect" || message.address === "/-action/playtrack" ? "i" : "f").join("");\n    return `${label} · OSC ${typetags} · HEX ${hex}`;\n  }\n\n  private publishDiagnostic(direction: "tx" | "rx", message: OscMessage, note?: string): void {
     const entry: OscDiagnosticEntry = { id: ++this.diagnosticId, direction, timestamp: Date.now(), address: message.address, args: message.args, note };
     for (const listener of this.diagnosticListeners) listener(entry);
   }
@@ -117,7 +117,7 @@ export class AudioDeviceSession {
       this.remoteRefreshTimer = setInterval(() => {
         if (this.transport.isOpen && this.snapshot.state === "connected") {
           const subscription = { address: "/xremote", args: [] } as const;
-          void this.transport.send(encodeOscMessage(subscription)).then(() => this.publishDiagnostic("tx", subscription, "Keep-alive")).catch(() => undefined);
+          const packet = encodeOscMessage(subscription);\n          void this.transport.send(packet).then(() => this.publishDiagnostic("tx", subscription, this.packetDiagnostic(subscription, packet, "Keep-alive"))).catch(() => undefined);
         }
       }, 5000);
     } catch (error) {
