@@ -68,8 +68,15 @@ const ControllerDemo = () => {
     if (layer === "Aux / USB") return channels.slice(16);
     return channels;
   }, [channels, layer]);
-  const update = (id: number, key: "level" | "pan" | "muted" | "solo", value: number | boolean) =>
+  const update = (id: number, key: "level" | "pan" | "muted" | "solo", value: number | boolean) => {
     setChannels(prev => prev.map(c => c.id === id ? { ...c, [key]: value } : c));
+    if (!connected) return;
+    const channel = `input:${id}`;
+    if (key === "level" && typeof value === "number") void session.sendControl({ channel, control: "fader", value: value / 100 }).catch(() => undefined);
+    if (key === "pan" && typeof value === "number") void session.sendControl({ channel, control: "pan", value: (value + 100) / 200 }).catch(() => undefined);
+    if (key === "muted" && typeof value === "boolean") void session.sendControl({ channel, control: "mute", value }).catch(() => undefined);
+    if (key === "solo" && typeof value === "boolean") void session.sendControl({ channel, control: "solo", value }).catch(() => undefined);
+  };
   const current = channels[selected] ?? channels[0];
 
   const tabs = ["CANALES", "AUXILIARES", "EFECTOS", "ESCENAS"];
