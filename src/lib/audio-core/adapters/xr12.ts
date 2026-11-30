@@ -14,5 +14,5 @@ export class XR12Adapter implements DeviceAdapter {
  case "phantom":return [{address:`/headamp/${ch}/phantom`,args:[c.value===true?1:0]}];
  default:throw new Error(`XR12 adapter: control not mapped (${c.control})`);
  }}
- decodeMessage(m:OscMessage):ControlValue|null{const x=m.address.match(/^\/ch\/(\d{2})\/(?:mix\/(fader|on|pan)|solo)$/);if(!x||!m.args.length)return null;const n=Number(x[1]),ctrl=x[2]===undefined?"solo":x[2]==="on"?"mute":x[2],raw=m.args[0];const value=ctrl==="mute"?raw===0||raw===false:ctrl==="solo"?raw===1||raw===true:raw;return {channel:n===17?"usb:17":`input:${n}`,control:ctrl,value};}
+ decodeMessage(m:OscMessage):ControlValue|null{const x=m.address.match(/^\/ch\/(\d{2})\/(?:mix\/(fader|on|pan)|solo)$/);if(!x||!m.args.length)return null;const n=Number(x[1]),ctrl: "solo" | "mute" | "fader" | "pan" = x[2]===undefined?"solo":x[2]==="on"?"mute":x[2] as "fader" | "pan",raw=m.args[0];const value=ctrl==="mute"?raw===0||raw===false:ctrl==="solo"?raw===1||raw===true:raw;return {channel:n===17?"usb:17":`input:${n}`,control:ctrl,value};}
 }
