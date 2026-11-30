@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Usb, RefreshCw, Folder, Music2, Play, Pause, SkipBack, SkipForward, ChevronLeft, Wifi, AlertCircle } from "lucide-react";
 import { decodeOscMessage } from "@/lib/audio-core/osc/codec";
 
-const oscText = (value: string) => { const bytes = new TextEncoder().encode(value + "\\0"); const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4); padded.set(bytes); return padded; };
+const oscText = (value: string) => { const bytes = new TextEncoder().encode(value + "\0"); const padded = new Uint8Array(Math.ceil(bytes.length / 4) * 4); padded.set(bytes); return padded; };
 function encodeUsbOsc(address: string, args: (string | number)[] = []) { const chunks=[oscText(address),oscText(","+args.map(v=>typeof v==="string"?"s":"i").join(""))]; for(const arg of args){ if(typeof arg==="string") chunks.push(oscText(arg)); else { const b=new ArrayBuffer(4); new DataView(b).setInt32(0,arg,false); chunks.push(new Uint8Array(b)); }} const total=chunks.reduce((n,c)=>n+c.length,0); const out=new Uint8Array(total); let offset=0; for(const chunk of chunks){out.set(chunk,offset);offset+=chunk.length;} return out; }
 
 type UsbEntry = { index: number; name: string; folder: boolean };
-type MixerInfo = { ip: string; model?: string; name?: string };
 
 const BRIDGE_DEFAULT = "ws://127.0.0.1:8765";
 const IP_KEY = "audeando.mr18.ip";
@@ -28,8 +27,6 @@ export default function Xr12UsbPlayer() {
   const [tapeFile, setTapeFile] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
-  const pendingRef = useRef<Record<string, (args: (string | number)[]) => void>>({});
-  const ws = socketRef.current;
 
   const send = useCallback((address: string, args: (string | number)[] = []) => {
     const socket = socketRef.current;
@@ -103,8 +100,7 @@ export default function Xr12UsbPlayer() {
         else if (osc.address === "/-stat/usb/count") { const total = Number(value); setCount(total); loadEntries(total); }
         else if (osc.address.match(/^\/-stat\/usb\/\d{3}\/name$/)) {
           const num = Number(osc.address.match(/\/(\d{3})\/name$/)?.[1] || 0);
-          pendingRef.current[`name:${num}`] = () => setEntries(prev => { const type = prev.find(e=>e.index===num)?.folder || false; const item={index:num,name:String(value ?? ""),folder:type}; return [...prev.filter(e=>e.index!==num),item].sort((a,b)=>a.index-b.index); });
-          pendingRef.current[`name:${num}`]([]);
+          setEntries(prev => { const old=prev.find(e=>e.index===num); const item={index:num,name:String(value ?? ""),folder:old?.folder || false}; return [...prev.filter(e=>e.index!==num),item].sort((a,b)=>a.index-b.index); });
         } else if (osc.address.match(/^\/-stat\/usb\/\d{3}\/type$/)) {
           const num = Number(osc.address.match(/\/(\d{3})\/type$/)?.[1] || 0);
           setEntries(prev => { const old=prev.find(e=>e.index===num); const item={index:num,name:old?.name || "",folder:Number(value)===1}; return [...prev.filter(e=>e.index!==num),item].sort((a,b)=>a.index-b.index); });
