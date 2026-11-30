@@ -7,7 +7,7 @@ import type { ConnectionSnapshot, MixerState } from "@/lib/audio-core/types";
 import {
   ArrowLeft, AudioLines, ChevronDown, Circle, Headphones, Layers3,
   Mic2, MoreHorizontal, Radio, Save, Settings2, SlidersHorizontal,
-  Wifi, X, Zap
+  Wifi, X, Zap, Disc3
 } from "lucide-react";
 
 type Channel = {
