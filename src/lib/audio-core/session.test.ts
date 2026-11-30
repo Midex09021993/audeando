@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AudioDeviceSession } from "../session";
 import { MR18Adapter } from "./mr18";
-import { decodeOscMessage } from "../osc/codec";
+import { decodeOscMessage, encodeOscMessage } from "../osc/codec";
 import type { DatagramMessageListener, DatagramTransport } from "../../types";
 
 class FakeTransport implements DatagramTransport {
@@ -30,7 +30,7 @@ describe("AudioDeviceSession", () => {
     const session = new AudioDeviceSession(new MR18Adapter(), transport);
     await session.connect({ host: "10.0.0.2" });
     transport.emit(new TextEncoder().encode("not osc"));
-    transport.emit(new Uint8Array([47,99,104,47,48,49,47,109,105,120,47,112,97,110,0,0,0,0,44,102,0,0,0,0,63,0,0,0]));
+    transport.emit(encodeOscMessage({ address: "/ch/01/mix/pan", args: [0.5] }));
     expect(session.state.values["input:1:pan"]).toBeCloseTo(0.5);
   });
   it("requires an active connection to write", async () => {
