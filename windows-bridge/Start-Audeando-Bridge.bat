@@ -23,6 +23,14 @@ echo.
 echo Web app: http://localhost:8000
 echo WebSocket bridge: ws://127.0.0.1:8765 (local PC only)
 echo Public web origin allowed: %PUBLIC_ORIGIN%
+set /p "RELAY_URL=Remote relay WSS URL (leave blank to disable remote): "
+if defined RELAY_URL (
+  set /p "RELAY_ROOM=Relay room ID: "
+  set /p "RELAY_TOKEN=Relay secret token: "
+  set "AUDEANDO_RELAY_URL=%RELAY_URL%"
+  set "AUDEANDO_RELAY_ROOM=%RELAY_ROOM%"
+  set "AUDEANDO_RELAY_TOKEN=%RELAY_TOKEN%"
+)
 echo Keep this window open while using the mixer.
 start "" "http://localhost:8000/browse"
 py windows-bridge\bridge.py
