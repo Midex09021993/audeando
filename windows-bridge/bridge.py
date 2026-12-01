@@ -155,6 +155,7 @@ async def remote_studio_loop():
         from websockets import connect
     while True:
         udp_transport = None
+        target = None
         try:
             print("[REMOTE] Connecting to secure relay...")
             async with connect(relay_url, max_size=2**20, ping_interval=20, ping_timeout=20) as ws:
@@ -175,15 +176,15 @@ async def remote_studio_loop():
                             if udp_transport: udp_transport.close()
                             loop = asyncio.get_running_loop()
                             udp_transport, _ = await loop.create_datagram_endpoint(lambda: OscRelay(ws), local_addr=("0.0.0.0", 0))
+                            target = (host, port)
                             await ws.send(json.dumps({"type":"ready","target":[host,port],"remote":True}))
                             print(f"[REMOTE] Control link -> {host}:{port}")
                         elif msg.get("type") == "disconnect":
                             if udp_transport: udp_transport.close(); udp_transport = None
+                            target = None
                             await ws.send(json.dumps({"type":"disconnected"}))
-                    elif isinstance(message, bytes) and udp_transport:
-                        # Control messages are sent as raw OSC packets; configured target is retained.
-                        # The target is attached by the connect handshake below.
-                        pass
+                    elif isinstance(message, bytes) and udp_transport and target:
+                        udp_transport.sendto(message, target)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
