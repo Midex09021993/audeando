@@ -260,11 +260,11 @@ async function enrichTrack(title: string, channelName: string, supabaseUrl: stri
   }
 }
 
-// deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function refreshPlaylist(
   config: { tag: string; name: string; description: string; artists: string[] },
   category: string,
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any,
   supabaseUrl: string,
   serviceRoleKey: string,
@@ -356,7 +356,7 @@ async function refreshPlaylist(
   console.log(`Found ${allResults.length} official tracks for ${config.name}`);
 
   // Enrich and insert tracks
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tracksToInsert: any[] = [];
   const coverUrl = allResults[0]?.thumbnailUrl;
 
