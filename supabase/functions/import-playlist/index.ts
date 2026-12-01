@@ -57,14 +57,15 @@ function parseTitle(title: string, channelName: string): { artist: string; title
   
   // Remove common suffixes like (Official Video), [Official Audio], etc.
   songTitle = songTitle
-    .replace(/\s*[\(\[]\s*(official\s*)?(music\s*)?(video|audio|lyrics?|mv|hd|4k|visualizer|remaster(ed)?)\s*[\)\]]/gi, "")
-    .replace(/\s*[\(\[]?feat\.?\s*[^\)\]]+[\)\]]/gi, "")
+    .replace(/\s*[(\[]\s*(official\s*)?(music\s*)?(video|audio|lyrics?|mv|hd|4k|visualizer|remaster(ed)?)\s*[)\]]/gi, "")
+    .replace(/\s*[(\[]?feat\.?\s*[^)\]]+[)\]]/gi, "")
     .trim();
   
   return { artist, title: songTitle };
 }
 
 // Fetch playlist videos using YouTube's internal API (no API key required)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function fetchPlaylistVideos(playlistId: string): Promise<{ videos: any[]; title: string }> {
   // Try fetching the playlist page to scrape video info
   const playlistUrl = `https://www.youtube.com/playlist?list=${playlistId}`;
@@ -101,7 +102,9 @@ async function fetchPlaylistVideos(playlistId: string): Promise<{ videos: any[];
   const playlistTitle = ytData?.metadata?.playlistMetadataRenderer?.title || "Unknown Playlist";
   
   const videos = playlistContents
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .filter((item: any) => item.playlistVideoRenderer)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .map((item: any) => {
       const video = item.playlistVideoRenderer;
       const videoId = video.videoId;
@@ -130,6 +133,7 @@ async function fetchPlaylistVideos(playlistId: string): Promise<{ videos: any[];
         channelTitle: channelName,
       };
     })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .filter((video: any) => video.youtubeId); // Filter out any failed parses
   
   return { videos, title: playlistTitle };
