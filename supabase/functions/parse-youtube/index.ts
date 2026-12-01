@@ -72,8 +72,8 @@ async function fetchVideoInfo(videoId: string) {
   
   // Remove common suffixes like (Official Video), [Official Audio], etc.
   title = title
-    .replace(/\s*[\(\[]\s*(official\s*)?(music\s*)?(video|audio|lyrics?|mv|hd|4k|visualizer|remaster(ed)?)\s*[\)\]]/gi, "")
-    .replace(/\s*[\(\[]?feat\.?\s*[^\)\]]+[\)\]]/gi, "")
+    .replace(/\s*[(\[]\s*(official\s*)?(music\s*)?(video|audio|lyrics?|mv|hd|4k|visualizer|remaster(ed)?)\s*[)\]]/gi, "")
+    .replace(/\s*[(\[]?feat\.?\s*[^)\]]+[)\]]/gi, "")
     .trim();
   
   return {
