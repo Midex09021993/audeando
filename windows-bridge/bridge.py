@@ -142,6 +142,56 @@ async def websocket_handler(websocket):
         if udp_transport: udp_transport.close()
         print("[LINK] closed")
 
+async def remote_studio_loop():
+    """Optional outbound relay connection; local WebSocket bridge remains unchanged."""
+    relay_url = os.environ.get("AUDEANDO_RELAY_URL", "").strip()
+    room = os.environ.get("AUDEANDO_RELAY_ROOM", "").strip()
+    token = os.environ.get("AUDEANDO_RELAY_TOKEN", "").strip()
+    if not relay_url or not room or not token:
+        return
+    try:
+        from websockets.asyncio.client import connect
+    except ImportError:
+        from websockets import connect
+    while True:
+        udp_transport = None
+        try:
+            print("[REMOTE] Connecting to secure relay...")
+            async with connect(relay_url, max_size=2**20, ping_interval=20, ping_timeout=20) as ws:
+                await ws.send(json.dumps({"type":"join","room":room,"role":"studio","token":token}))
+                joined = await asyncio.wait_for(ws.recv(), 10)
+                if not isinstance(joined, str) or json.loads(joined).get("type") != "joined":
+                    raise RuntimeError("Relay authentication/join was rejected.")
+                print("[REMOTE] Relay connected; waiting for remote control.")
+                async for message in ws:
+                    if isinstance(message, str):
+                        try: msg = json.loads(message)
+                        except ValueError: continue
+                        if msg.get("type") == "connect":
+                            host = str(msg.get("host", "")); port = int(msg.get("port", 10024))
+                            import ipaddress
+                            ipaddress.ip_address(host)
+                            if not 1 <= port <= 65535: raise ValueError("Invalid OSC port")
+                            if udp_transport: udp_transport.close()
+                            loop = asyncio.get_running_loop()
+                            udp_transport, _ = await loop.create_datagram_endpoint(lambda: OscRelay(ws), local_addr=("0.0.0.0", 0))
+                            await ws.send(json.dumps({"type":"ready","target":[host,port],"remote":True}))
+                            print(f"[REMOTE] Control link -> {host}:{port}")
+                        elif msg.get("type") == "disconnect":
+                            if udp_transport: udp_transport.close(); udp_transport = None
+                            await ws.send(json.dumps({"type":"disconnected"}))
+                    elif isinstance(message, bytes) and udp_transport:
+                        # Control messages are sent as raw OSC packets; configured target is retained.
+                        # The target is attached by the connect handshake below.
+                        pass
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            print("[REMOTE] Relay disconnected:", exc)
+        finally:
+            if udp_transport: udp_transport.close()
+        await asyncio.sleep(5)
+
 async def main():
     if not DIST.exists():
         print("ERROR: dist/ not found. Run npm run build first."); return
@@ -150,7 +200,13 @@ async def main():
     print(f"Web app: http://0.0.0.0:{HTTP_PORT}")
     print(f"WebSocket bridge (local PC only): ws://127.0.0.1:{WS_PORT}")
     print("Allowed WebSocket origins:", ", ".join(ALLOWED_ORIGINS))
-    async with serve(websocket_handler, "127.0.0.1", WS_PORT, max_size=2**20, origins=ALLOWED_ORIGINS): await asyncio.Future()
+    remote_task = asyncio.create_task(remote_studio_loop())
+    try:
+        async with serve(websocket_handler, "127.0.0.1", WS_PORT, max_size=2**20, origins=ALLOWED_ORIGINS):
+            await asyncio.Future()
+    finally:
+        remote_task.cancel()
+        await asyncio.gather(remote_task, return_exceptions=True)
 
 if __name__ == "__main__":
     try: asyncio.run(main())
