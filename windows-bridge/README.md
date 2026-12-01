@@ -22,3 +22,22 @@ Do not port-forward ports 8000 or 8765. The WebSocket relay is restricted to the
 - Website cannot connect to bridge: confirm the launcher is running and that the website's exact origin was entered.
 - Browser permission: allow Local Network/Loopback access when prompted.
 - OSC timeout: verify console IP, port 10024, same network, and that router client isolation is disabled.
+
+## Remote relay (experimental infrastructure)
+
+A relay server is provided in `windows-bridge/relay-server.py`. The Windows Bridge can
+connect outbound to it when these environment variables are set:
+
+- `AUDEANDO_RELAY_URL`: secure `wss://` endpoint (TLS must terminate at a trusted proxy).
+- `AUDEANDO_RELAY_ROOM`: private room identifier.
+- `AUDEANDO_RELAY_TOKEN`: long random shared secret.
+
+The launcher asks for these values optionally; leave the URL blank to preserve local-only mode.
+The relay server uses the same room/token and accepts one `studio` and one `control` client.
+Run it behind TLS and restrict access at the reverse proxy. Never expose plain WS on the public
+Internet, never use a short token, and do not reuse account passwords.
+
+**Current status:** relay server and the Windows Bridge's outbound studio connection are
+experimental groundwork. The AUDEANDO browser/iPad control client has not yet been connected
+to this relay, so remote mixer control is not usable until that frontend integration and
+end-to-end tests are completed. Local bridge behavior remains the default.
