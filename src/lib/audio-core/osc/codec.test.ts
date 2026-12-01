@@ -21,7 +21,7 @@ describe("OSC codec", () => {
     for (const address of ["/-action/recselect", "/-action/playtrack"]) {
       const encoded = encodeOscMessage({ address, args: [1] });
       expect(decodeOscMessage(encoded).args).toEqual([1]);
-      expect(getTypeTag(encoded, address)).toBe(",i\0");
+      expect(getTypeTag(encoded, address)).toBe(",i\0\0");
     }
   });
 
@@ -30,7 +30,7 @@ describe("OSC codec", () => {
       const address = "/-stat/tape/state";
       const encoded = encodeOscMessage({ address, args: [state] });
       expect(decodeOscMessage(encoded).args).toEqual([state]);
-      expect(getTypeTag(encoded, address)).toBe(",i\0");
+      expect(getTypeTag(encoded, address)).toBe(",i\0\0");
     }
   });
 
